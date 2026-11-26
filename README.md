@@ -5,7 +5,7 @@
 A collection of Agent Skills for all CLI tools in the monorepo. These skills provide zero-friction automation guidance for:
 
 - **Apple Business Connect** (`abc`) - Business location management
-- **Advance Commerce** (`adv`) - E-commerce and inventory management  
+- **Advance Commerce** (`aca`) - Apple's subscription and transaction APIs
 - **Apple Maps Server** (`ams`) - Maps and geolocation APIs
 - **App StoreKit** (`ask`) - In-app purchases and subscriptions
 - **California Irrigation** (`cimis`) - CIMIS weather data
@@ -35,10 +35,10 @@ Manage Apple Business Connect listings, place cards, and business hours.
 
 ---
 
-### Advance Commerce (adv)
+### Advance Commerce (aca)
 
-#### adv-cli
-Query Advance Commerce APIs for e-commerce, products, inventory, and orders.
+#### aca-cli
+Configure and call Apple's Advanced Commerce API for subscription changes and refunds.
 
 **Use when:**
 - You need to check product catalogs or inventory
@@ -323,7 +323,7 @@ Each skill contains:
 | CLI | Repository | Description |
 |-----|------------|-------------|
 | `abc` | Apple-Business-Connect-CLI | Business location management |
-| `adv` | Advance-Commerce-CLI | E-commerce and inventory |
+| `aca` | Advance-Commerce-CLI | Apple's Advanced Commerce API |
 | `ams` | Apple-Map-Server-CLI | Maps and geolocation APIs |
 | `ask` | App-StoreKit-CLI | In-app purchases and subscriptions |
 | `cimis` | cimis-cli | CIMIS weather data |
