@@ -1,200 +1,243 @@
 ---
 name: unifi-cli
-description: Manage local UniFi Network controllers using the unifi CLI. Use when working with Dream Machine, Cloud Key, or self-hosted UniFi controllers.
+description: Manage local UniFi Network controllers with the unifi CLI.
 ---
-
-# Skill: unifi-cli
 
 # Local UniFi Controller CLI
 
-This skill provides guidance for the `unifi` CLI tool, a command-line interface for local UniFi Network controllers.
+Use `unifi` for a local UniFi Network controller. The separate `usm` CLI is for cloud Site Manager work.
 
-## Overview
+## Discover the supported interface
 
-`unifi` connects directly to your local UniFi Controller (Dream Machine, Cloud Key, or self-hosted) to manage sites, devices, and clients. For cloud-based management across multiple sites, use the separate `usm` CLI.
+Use the CLI's schema as the source of truth for application commands, arguments, and flags. The reference below is generated from that schema.
 
-## Installation
-
-### Homebrew
 ```bash
-brew tap dl-alexandre/tap
-brew install unifi
+unifi --version
+unifi schema
+unifi doctor
+unifi auth status
+unifi completion bash
+unifi check-update
 ```
 
-### Manual
-Download from GitHub Releases.
+## Working guidance
 
-## Quick Start
+- Confirm the controller and site before inspecting or changing network state.
+- Distinguish local-controller operations from cloud Site Manager operations.
+- Do not assume configuration files, credential variables, controller endpoints, or unsupported security settings; use the CLI's documented setup and inspect diagnostics.
 
-1. **Configure**:
-```bash
-unifi init
-# Or set environment variables:
-export UNIFI_BASE_URL="https://192.168.1.1"
-export UNIFI_USERNAME="admin"
-export UNIFI_PASSWORD="your-password"
-```
+## Generated command reference
 
-2. **List sites**:
-```bash
-unifi sites list
-```
-
-3. **List devices**:
-```bash
-unifi devices list
-```
-
-4. **List clients**:
-```bash
-unifi clients list
-```
-
-## Available Commands
-
-### unifi init
-Interactive configuration setup. Creates `~/.config/unifi/config.yaml`.
-
-**Use when:**
-- First-time setup
-- Changing controller URL or username
-
-### unifi sites list
-List all sites on the controller.
-
-**Use when:**
-- Discovering available sites
-- Finding site IDs for other commands
-
-### unifi devices list
-List all UniFi devices (APs, switches, gateways).
-
-**Use when:**
-- Viewing network hardware
-- Checking device status and adoption state
-- Finding device MAC addresses
-
-**Flags:**
-- `--site=<id>` - Specific site (default: first available)
-
-### unifi clients list
-List connected clients.
-
-**Use when:**
-- Viewing connected devices
-- Checking wireless signal strength
-- Finding client MAC addresses
-
-**Flags:**
-- `--site=<id>` - Specific site (default: first available)
-
-### unifi version [--check]
-Show version information.
-
-## Configuration
-
-Config file: `~/.config/unifi/config.yaml`
-
-**Note:** Passwords are NOT stored in config. Use environment variables or flags.
-
-```yaml
-api:
-  base_url: https://192.168.1.1
-  timeout: 30
-
-auth:
-  username: admin
-
-output:
-  format: table
-  color: auto
-```
-
-## Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `UNIFI_BASE_URL` | Controller URL (e.g., https://192.168.1.1) |
-| `UNIFI_USERNAME` | Username for authentication |
-| `UNIFI_PASSWORD` | Password for authentication |
-| `UNIFI_FORMAT` | Output format: table, json |
-| `UNIFI_COLOR` | Color mode: auto, always, never |
-| `UNIFI_NO_HEADERS` | Disable table headers |
-| `UNIFI_CONFIG` | Path to config file |
-
-## Authentication
-
-Local UniFi Controllers use session-based authentication:
-1. Client sends username/password to `/api/auth/login`
-2. Server sets session cookie
-3. Client uses cookie for subsequent requests
-4. Automatic re-login when session expires
-
-**Security notes:**
-- Use local admin accounts (not cloud/SSO accounts)
-- Passwords never stored in config
-- Session cookies handled automatically
-
-## Exit Codes
-
-| Code | Meaning |
-|------|---------|
-| 0 | Success |
-| 1 | General error |
-| 2 | Authentication failure |
-| 4 | Validation error |
-| 5 | Rate limited |
-| 6 | Network error |
-
-## Common Workflows
-
-### Check all devices across all sites
-```bash
-for site in $(unifi sites list --output json | jq -r '.[].name'); do
-  echo "=== Site: $site ==="
-  unifi devices list --site "$site"
-done
-```
-
-### Export device list to JSON
-```bash
-unifi devices list --output json > devices.json
-```
-
-### Find client by IP
-```bash
-unifi clients list --output json | jq '.[] | select(.ip == "192.168.1.100")'
-```
-
-### Check adoption status
-```bash
-unifi devices list --output json | jq '.[] | select(.adopted == false)'
-```
-
-## API Reference
-
-Local UniFi Controller API endpoints:
-- `GET /api/self/sites` - List sites
-- `GET /api/s/{site}/stat/device` - List devices
-- `GET /api/s/{site}/stat/sta` - List clients
-- `GET /api/s/{site}/stat/health` - Site health
-
-## Related Tools
-
-- `usm` - For cloud-based UniFi Site Manager API (multi-site overview)
-
-## Troubleshooting
-
-**Connection refused:**
-- Verify controller URL is correct
-- Check if controller is running
-- Ensure you're using HTTPS (not HTTP)
-
-**Authentication failed:**
-- Use local admin account (not UniFi cloud account)
-- Verify username/password
-- Check if 2FA is enabled (not supported)
-
-**Certificate errors:**
-- Self-signed certificates are common for local controllers
-- Use `curl -k` equivalent or add certificate to trust store
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `unifi schema`; command paths omit the binary name._
+- `init` — Interactive configuration setup
+  - Flags: `--force` (bool), `--no-test` (bool)
+- `config` — Capture and compare configuration snapshots
+- `config snapshot` — Save a secret-free configuration snapshot
+  - Flags: `--site` (string), `--output` (string)
+- `config diff` — Compare two saved snapshots offline
+  - Arguments: `before` (string), `after` (string)
+- `health` — Report controller and network health
+- `health report` — Create a site health report
+  - Arguments: `site` (string)
+- `ping` — Test connectivity to controller
+- `sites` — Manage sites
+- `sites list` — List all sites
+- `sites stats` — Show site health and statistics
+  - Arguments: `site` (string)
+- `networks` — Manage networks/VLANs
+- `networks list` — List all networks/VLANs
+  - Flags: `--site` (string)
+- `networks create` — Create a new network/VLAN
+  - Arguments: `name` (string)
+  - Flags: `--site` (string), `--vlan` (int), `--subnet` (string), `--purpose` (string), `--dhcp` (bool), `--guest` (bool)
+- `networks enable` — Enable a network/VLAN
+  - Arguments: `network-id` (string)
+  - Flags: `--site` (string)
+- `networks check` — Check QoS and Smart Queue settings on WAN networks
+  - Flags: `--site` (string)
+- `devices` — Manage devices
+- `devices list` — List all devices
+  - Flags: `--site` (string)
+- `devices adopt` — Adopt a pending device by MAC address
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string)
+- `devices provision` — Provision (configure) a device
+  - Arguments: `device-id` (string)
+  - Flags: `--site` (string)
+- `devices restart` — Restart a device by MAC address
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string)
+- `devices locate` — Flash device LED to locate it physically
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string), `--duration` (int), `--stop` (bool)
+- `devices forget` — Remove (forget) a device from the site
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string), `--force` (bool)
+- `clients` — Manage clients
+- `clients list` — List connected clients
+  - Flags: `--site` (string)
+- `clients block` — Block a client by MAC address
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string)
+- `clients unblock` — Unblock a client by MAC address
+  - Arguments: `mac` (string)
+  - Flags: `--site` (string)
+- `dns` — Manage local DNS records (split-horizon DNS)
+- `dns list` — List all local DNS records
+  - Flags: `--site` (string)
+- `dns create` — Create a new DNS record (hostname override)
+  - Arguments: `key` (string), `value` (string)
+  - Flags: `--site` (string), `--type` (string)
+- `dns update` — Update an existing DNS record
+  - Arguments: `record-id` (string)
+  - Flags: `--site` (string), `--key` (string), `--value` (string)
+- `dns delete` — Delete a DNS record
+  - Arguments: `record-id` (string)
+  - Flags: `--site` (string), `--force` (bool)
+- `dns enable` — Enable a DNS record
+  - Arguments: `record-id` (string)
+  - Flags: `--site` (string)
+- `dns disable` — Disable a DNS record
+  - Arguments: `record-id` (string)
+  - Flags: `--site` (string)
+- `firewall` — Manage firewall rules
+- `firewall list` — List all firewall rules
+  - Flags: `--site` (string)
+- `firewall create` — Create a new firewall rule
+  - Arguments: `name` (string)
+  - Flags: `--site` (string), `--action` (string), `--protocol` (string), `--src-address` (string), `--dst-address` (string), `--dst-port` (string), `--rule-set` (string), `--description` (string), `--logging` (bool)
+- `firewall enable` — Enable a firewall rule by ID
+  - Arguments: `rule-id` (string)
+  - Flags: `--site` (string)
+- `firewall disable` — Disable a firewall rule by ID
+  - Arguments: `rule-id` (string)
+  - Flags: `--site` (string)
+- `firewall delete` — Delete a firewall rule by ID
+  - Arguments: `rule-id` (string)
+  - Flags: `--site` (string), `--force` (bool)
+- `traffic` — Manage traffic rules (QoS/bandwidth control)
+- `traffic list` — List traffic rules
+  - Flags: `--site` (string)
+- `traffic enable` — Enable a traffic rule
+  - Arguments: `rule` (string)
+  - Flags: `--site` (string)
+- `traffic disable` — Disable a traffic rule
+  - Arguments: `rule` (string)
+  - Flags: `--site` (string)
+- `stats` — Show bandwidth and traffic statistics
+- `stats bandwidth` — Show bandwidth usage statistics
+  - Flags: `--site` (string), `--period` (string), `--device` (string), `--output` (string), `--sort-by` (string), `--top-n` (int)
+- `settings` — Manage controller settings
+- `settings list` — List controller/site settings
+  - Flags: `--site` (string), `--category` (string)
+- `settings get` — Get a specific setting value
+  - Arguments: `key` (string)
+  - Flags: `--site` (string)
+- `settings optimize` — Diagnose and fix hardware offloading for full speed
+  - Flags: `--site` (string), `--fix` (bool), `--force` (bool)
+- `settings dpi` — Manage Deep Packet Inspection (DPI) settings
+  - Flags: `--site` (string), `--status` (bool), `--enable` (bool), `--disable` (bool)
+- `system` — System diagnostics and management
+- `system diagnose` — Run comprehensive system health diagnostic
+  - Flags: `--site` (string)
+- `system restart` — Restart UniFi services
+  - Arguments: `service` (string)
+  - Flags: `--site` (string)
+- `system ssh` — Execute SSH commands on UDM Pro Max
+  - Arguments: `check-type` (string)
+- `users` — Manage local UniFi users
+- `users list` — List local UniFi users
+- `users create` — Create a new local user
+  - Arguments: `name` (string)
+  - Flags: `--user` (string), `--email` (string), `--user-password` (string), `--role` (string), `--is-admin` (bool)
+- `users delete` — Delete a local user
+  - Arguments: `user-id` (string)
+  - Flags: `--force` (bool)
+- `users set-password` — Set password for a user
+  - Arguments: `user` (string)
+  - Flags: `--new-password` (string)
+- `backups` — Manage controller backups
+- `backups list` — List available backups
+- `backups create` — Create a manual backup
+  - Flags: `--encrypt` (bool)
+- `backups download` — Download a backup file
+  - Arguments: `backup` (string)
+  - Flags: `--output` (string)
+- `backups restore` — Restore from a backup
+  - Arguments: `backup` (string)
+  - Flags: `--force` (bool)
+- `firmware` — Manage device firmware
+- `firmware list` — List firmware status for all devices
+- `firmware upgrade` — Upgrade firmware for a device
+  - Arguments: `device` (string)
+  - Flags: `--version` (string)
+- `port` — Manage switch ports
+- `port list` — List switch ports with status
+  - Flags: `--device` (string), `--site` (string)
+- `port set` — Configure port settings
+  - Arguments: `port-id` (string)
+  - Flags: `--profile` (string), `--poe` (string), `--enable` (bool), `--disable` (bool)
+- `hotspot` — Manage hotspot guests
+- `hotspot list` — List hotspot guests
+- `hotspot authorize` — Authorize a guest
+  - Arguments: `mac` (string)
+  - Flags: `--duration` (int)
+- `hotspot unauthorize` — Unauthorize a guest
+  - Arguments: `mac` (string)
+- `hotspot kick` — Kick a guest from the network
+  - Arguments: `mac` (string)
+- `wlan` — Manage wireless networks (SSIDs)
+- `wlan list` — List wireless networks
+  - Flags: `--site` (string)
+- `wlan create` — Create a new wireless network (SSID)
+  - Arguments: `name` (string)
+  - Flags: `--site` (string), `--wifi-password` (string), `--network` (string), `--guest` (bool), `--security` (string), `--hide-ssid` (bool), `--band` (string)
+- `wlan enable` — Enable a wireless network
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string)
+- `wlan disable` — Disable a wireless network
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string)
+- `wlan set-pass` — Set wireless network password
+  - Arguments: `wlan` (string), `password` (string)
+  - Flags: `--site` (string)
+- `wlan delete` — Delete a wireless network
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string), `--force` (bool)
+- `vouchers` — Manage hotspot vouchers
+- `vouchers list` — List vouchers
+  - Flags: `--site` (string)
+- `vouchers create` — Create new vouchers
+  - Flags: `--site` (string), `--count` (int), `--duration` (int), `--quota` (int), `--note` (string)
+- `vouchers delete` — Delete vouchers
+  - Arguments: `id` (string)
+  - Flags: `--site` (string), `--expired` (bool)
+- `version` — Show version information
+  - Flags: `--check` (bool)
+- `check-update` — Check for available updates
+  - Flags: `--force` (bool)
+- `completion` — Generate shell completion scripts
+  - Arguments: `shell` (string)
+- `watch` — Real-time monitoring of devices and clients
+  - Flags: `--site` (string), `--type` (string), `--interval` (int), `--filter` (string)
+- `wi-fi` — WiFi optimization and analysis
+- `wi-fi optimize` — Analyze WiFi and show optimization recommendations
+  - Flags: `--site` (string), `--apply-all` (bool)
+- `wi-fi set-band-steering` — Configure band steering
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string), `--mode` (string)
+- `wi-fi set-airtime-fairness` — Enable/disable airtime fairness
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string), `--enable` (bool), `--disable` (bool)
+- `wi-fi set-io-t-optimize` — Enable/disable IoT optimization
+  - Arguments: `wlan` (string)
+  - Flags: `--site` (string), `--enable` (bool), `--disable` (bool)
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- `auth` — Authentication
+- `auth status` — Report local credential sources
+  - Flags: `--offline` (bool)
+- Global flags: `--help` (kong.helpFlag), `--base-url` (string), `--username` (string), `--password` (string), `--api-key` (string), `--timeout` (int), `--format` (string), `--color` (string), `--no-headers` (bool), `--verbose` (bool), `--debug` (bool), `--insecure-skip-verify` (bool), `--is-uni-fi-os` (bool), `--config-file` (string), `--version` (bool), `--output` (string), `--dry-run` (bool), `--quiet` (bool), `--no-input` (bool), `--profile` (string)
+<!-- END GENERATED CLI REFERENCE -->

@@ -1,250 +1,532 @@
 ---
 name: gpd-cli
-description: Manage Google Play Developer Console using the gpd CLI. Use when working with Android app publishing, Play Store releases, app reviews, Android vitals, in-app purchases, subscriptions, or when the user mentions Google Play, Play Store, Android publishing, or gpd.
+description: Use the gpd CLI for Google Play Developer tasks such as publishing, store listings, reviews, Android vitals, and monetization.
 ---
 
 # Google Play Developer CLI
 
-Manage Google Play Developer Console using the `gpd` command-line tool.
+Use `gpd` for Google Play Developer operations. Related skills cover release planning, metadata, pricing, builds, beta groups, identifiers, and submission readiness.
 
-## Related Skills
+## Discover the supported interface
 
-- `gpd-cli-usage`: command discovery, flags, auth, and output conventions
-- `gpd-release-flow`: end-to-end track releases and rollouts
-- `gpd-submission-health`: preflight checks and validation
-- `gpd-metadata-sync`: listings, assets, and Fastlane metadata
-- `gpd-ppp-pricing`: regional pricing workflows
-- `gpd-build-lifecycle`: build processing and release state
-- `gpd-betagroups`: beta testers and distribution
-- `gpd-id-resolver`: resolve package, track, and monetization IDs
-
-## Prerequisites
+Use the CLI's schema as the source of truth for commands, arguments, and flags. The generated reference below is authoritative for this version of the CLI.
 
 ```bash
 gpd --version
-
-export GPD_SERVICE_ACCOUNT_KEY='{"type": "service_account", ...}'
+gpd schema
+gpd doctor
 gpd auth status
-gpd auth check --package com.example.app
+gpd completion bash
+gpd check-update
 ```
 
-## CLI Usage
+## Working guidance
 
-- Use `gpd --help` and `gpd <area> --help` to confirm commands and flags.
-- Default output is minified JSON; use `--pretty` when you need readable output.
-- Use `--dry-run` when available before destructive operations.
-- Destructive actions require `--confirm` (for example: halt, rollback, delete).
+- Confirm the app package, target track, version, and requested change before making Play Console changes.
+- Review the current release or listing state before applying mutations. Ask for explicit user direction before publishing, promoting, halting, or rolling back a release.
+- Do not assume credential variables, output formats, command flags, or exit codes. Check the generated reference and the CLI's own authentication and diagnostics.
 
-## Publishing
+## Related skills
 
-### Upload & Release
+- `gpd-cli-usage`: discover commands and interpret the supported interface.
+- `gpd-release-flow`: plan and review a release sequence.
+- `gpd-submission-health`: check release readiness.
+- `gpd-metadata-sync`: prepare listing and localization updates.
+- `gpd-ppp-pricing`: reason about regional pricing changes.
+- `gpd-build-lifecycle`: track build processing and release state.
+- `gpd-betagroups`: manage tester groups and distribution.
+- `gpd-id-resolver`: identify the exact app, track, and product identifiers.
 
-```bash
-gpd publish upload app.aab --package com.example.app
-gpd publish release --package com.example.app --track internal --status draft
-gpd publish release --package com.example.app --track production --status inProgress --version-code 123
-gpd publish status --package com.example.app --track production
-gpd publish tracks --package com.example.app
-```
+## Generated command reference
 
-### Rollouts
-
-```bash
-gpd publish rollout --package com.example.app --track production --percentage 10
-gpd publish promote --package com.example.app --from-track beta --to-track production
-gpd publish halt --package com.example.app --track production --confirm
-gpd publish rollback --package com.example.app --track production --confirm
-```
-
-### Edit Lifecycle
-
-```bash
-gpd publish edit create --package com.example.app
-gpd publish edit list --package com.example.app
-gpd publish edit validate EDIT_ID --package com.example.app
-gpd publish edit commit EDIT_ID --package com.example.app
-gpd publish edit delete EDIT_ID --package com.example.app
-gpd publish upload app.aab --package com.example.app --edit-id EDIT_ID --no-auto-commit
-```
-
-### Store Listing
-
-```bash
-gpd publish listing get --package com.example.app
-gpd publish listing update --package com.example.app --locale en-US --title "My App"
-gpd publish details get --package com.example.app
-gpd publish details update --package com.example.app --contact-email support@example.com
-```
-
-### Images
-
-```bash
-gpd publish images list phoneScreenshots --package com.example.app --locale en-US
-gpd publish images upload icon icon.png --package com.example.app --locale en-US
-gpd publish images delete phoneScreenshots IMAGE_ID --package com.example.app --locale en-US
-gpd publish images deleteall featureGraphic --package com.example.app --locale en-US
-gpd publish assets upload ./assets --package com.example.app
-gpd publish assets spec
-gpd publish deobfuscation upload mapping.txt --package com.example.app --type proguard --version-code 123
-gpd publish internal-share upload app.aab --package com.example.app
-```
-
-### Testers
-
-```bash
-gpd publish testers list --package com.example.app --track internal
-gpd publish testers add --package com.example.app --track internal --group testers@example.com
-```
-
-## Reviews
-
-```bash
-gpd reviews list --package com.example.app --min-rating 1 --max-rating 3
-gpd reviews list --package com.example.app --include-review-text --scan-limit 200
-gpd reviews reply --package com.example.app --review-id REVIEW_ID --text "Thank you!"
-```
-
-## Android Vitals
-
-```bash
-gpd vitals crashes --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals anrs --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals excessive-wakeups --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals slow-rendering --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals slow-start --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals errors issues search --package com.example.app --query "NullPointerException" --interval last30Days
-gpd vitals errors reports search --package com.example.app --query "crash" --interval last7Days --deobfuscate
-gpd vitals errors counts get --package com.example.app
-gpd vitals errors counts query --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd vitals anomalies list --package com.example.app --metric crashRate --time-period last30Days
-```
-
-## Monetization
-
-### Products
-
-```bash
-gpd monetization products list --package com.example.app
-gpd monetization products get sku123 --package com.example.app
-gpd monetization products create --package com.example.app --product-id sku123 --type managed --default-price 990000
-gpd monetization products update --package com.example.app sku123 --status inactive
-gpd monetization products delete --package com.example.app sku123
-gpd monetization onetimeproducts list --package com.example.app
-gpd monetization onetimeproducts get sku123 --package com.example.app
-gpd monetization onetimeproducts create --package com.example.app --product-id sku123 --type consumable
-gpd monetization onetimeproducts update --package com.example.app sku123 --default-price 1990000
-gpd monetization onetimeproducts delete --package com.example.app sku123
-```
-
-### Subscriptions
-
-```bash
-gpd monetization subscriptions list --package com.example.app
-gpd monetization subscriptions get sub123 --package com.example.app
-gpd monetization subscriptions create --package com.example.app --product-id sub123 --file subscription.json
-gpd monetization subscriptions update --package com.example.app sub123 --file subscription.json
-gpd monetization subscriptions patch --package com.example.app sub123 --file subscription.json --update-mask basePlans
-gpd monetization subscriptions delete --package com.example.app sub123 --confirm
-gpd monetization subscriptions archive --package com.example.app sub123
-gpd monetization subscriptions batchGet --package com.example.app --ids sub1,sub2,sub3
-gpd monetization subscriptions batchUpdate --package com.example.app --file batch-update.json
-```
-
-### Base Plans & Offers
-
-```bash
-gpd monetization baseplans activate --package com.example.app sub123 plan456
-gpd monetization baseplans deactivate --package com.example.app sub123 plan456
-gpd monetization baseplans delete --package com.example.app sub123 plan456 --confirm
-gpd monetization baseplans migrate-prices --package com.example.app sub123 plan456 --region-code US --price-micros 999000
-gpd monetization baseplans batch-migrate-prices --package com.example.app sub123 --file migrate.json
-gpd monetization baseplans batch-update-states --package com.example.app sub123 --file states.json
-gpd monetization offers list --package com.example.app sub123 plan456
-gpd monetization offers create --package com.example.app sub123 plan456 --offer-id offer789 --file offer.json
-gpd monetization offers get --package com.example.app sub123 plan456 offer789
-gpd monetization offers delete --package com.example.app sub123 plan456 offer789 --confirm
-gpd monetization offers activate --package com.example.app sub123 plan456 offer789
-gpd monetization offers deactivate --package com.example.app sub123 plan456 offer789
-gpd monetization offers batchGet --package com.example.app sub123 plan456 --offer-ids offer1,offer2
-gpd monetization offers batchUpdate --package com.example.app sub123 plan456 --file offers.json
-gpd monetization offers batchUpdateStates --package com.example.app sub123 plan456 --file states.json
-```
-
-## Purchases
-
-```bash
-gpd purchases verify --package com.example.app --token TOKEN --product-id sku123
-gpd purchases voided list --package com.example.app --start-time 2024-01-01T00:00:00Z --type product
-gpd purchases products acknowledge --package com.example.app --product-id sku123 --token TOKEN
-gpd purchases products consume --package com.example.app --product-id sku123 --token TOKEN
-gpd purchases subscriptions cancel --package com.example.app --subscription-id sub123 --token TOKEN
-gpd purchases subscriptions refund --package com.example.app --subscription-id sub123 --token TOKEN
-```
-
-## Permissions
-
-```bash
-gpd permissions users list --developer-id DEV_ID
-gpd permissions users create --developer-id DEV_ID --email user@example.com --developer-permissions CAN_VIEW_FINANCIAL_DATA_GLOBAL
-gpd permissions grants create --package com.example.app --email user@example.com --app-permissions CAN_REPLY_TO_REVIEWS
-```
-
-## Analytics
-
-```bash
-gpd analytics query --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-```
-
-## Migration
-
-### Fastlane Supply
-
-```bash
-gpd migrate fastlane validate --dir fastlane/metadata/android
-gpd migrate fastlane export --package com.example.app --output fastlane/metadata/android
-gpd migrate fastlane export --package com.example.app --include-images --locales en-US,de-DE
-gpd migrate fastlane import --package com.example.app --dir fastlane/metadata/android
-gpd migrate fastlane import --package com.example.app --dir fastlane/metadata/android --replace-images
-gpd migrate fastlane import --package com.example.app --dir fastlane/metadata/android --skip-images --dry-run
-```
-
-## Agent Best Practices
-
-1. **JSON output by default** - all commands output minified JSON
-2. **Use `--pretty`** for readable JSON during debugging
-3. **Use `--dry-run`** before destructive operations
-4. **Check exit codes**: 0=success, 2=auth failure, 3=permission denied, 4=validation error, 5=rate limited, 6=network error, 7=not found, 8=conflict
-5. **Use edit lifecycle** for complex multi-step publishing with `--edit-id` and `--no-auto-commit`
-
-## Common Workflows
-
-### Deploy to Internal Track
-
-```bash
-gpd publish upload app.aab --package com.example.app
-gpd publish release --package com.example.app --track internal --status completed
-```
-
-### Staged Rollout to Production
-
-```bash
-gpd publish release --package com.example.app --track production --status inProgress --version-code 123
-gpd publish rollout --package com.example.app --track production --percentage 5
-gpd publish rollout --package com.example.app --track production --percentage 50
-gpd publish rollout --package com.example.app --track production --percentage 100
-```
-
-### Monitor App Health
-
-```bash
-gpd vitals crashes --package com.example.app --start-date 2024-01-01 --end-date 2024-01-31
-gpd reviews list --package com.example.app --min-rating 1 --max-rating 2
-```
-
-### Migrate from Fastlane
-
-```bash
-gpd migrate fastlane validate --dir fastlane/metadata/android
-gpd migrate fastlane import --package com.example.app --dir fastlane/metadata/android --dry-run
-gpd migrate fastlane import --package com.example.app --dir fastlane/metadata/android
-```
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `gpd schema`; command paths omit the binary name._
+- `auth` — Authentication commands
+- `auth status` — Check authentication status
+  - Flags: `--offline` (bool)
+- `auth login` — Authenticate with Google Play
+  - Arguments: `profile` (string)
+  - Flags: `--key` (string)
+- `auth init` — Initialize auth for a profile (alias of login)
+  - Arguments: `profile` (string)
+  - Flags: `--key` (string)
+- `auth logout` — Sign out and clear stored credentials for a profile
+  - Flags: `--name` (string), `--all` (bool)
+- `auth delete` — Delete a stored authentication profile
+  - Arguments: `profile` (string)
+  - Flags: `--force` (bool)
+- `auth list` — List stored authentication profiles
+- `auth switch` — Switch the active authentication profile
+  - Arguments: `profile` (string)
+- `auth check` — Validate package permissions for current credentials
+- `auth doctor` — Diagnose authentication setup
+  - Flags: `--refresh-check` (bool), `--network` (bool)
+- `auth diagnose` — Detailed auth diagnostics (alias of doctor)
+  - Flags: `--refresh-check` (bool), `--network` (bool)
+- `config` — Configuration commands
+- `config init` — Initialize project configuration
+- `config doctor` — Diagnose configuration and credential issues
+- `config path` — Show configuration paths
+- `config get` — Get configuration value
+  - Arguments: `key` (string)
+- `config set` — Set configuration value
+  - Arguments: `key` (string), `value` (string)
+- `config print` — Print current configuration
+  - Flags: `--resolved` (bool)
+- `config export` — Export configuration to file
+  - Flags: `--out-file` (string), `--include-paths` (bool)
+- `config import` — Import configuration from file
+  - Arguments: `file` (string)
+  - Flags: `--merge` (bool)
+- `config completion` — Generate shell completion script
+  - Arguments: `shell` (string)
+- `publish` — Publishing commands
+- `publish play` — High-level upload→track→status publish job (ASC publish analogue)
+  - Arguments: `file` (string)
+  - Flags: `--track` (string), `--percentage` (float64), `--status` (string), `--dry-run` (bool)
+- `publish upload` — Upload APK or AAB
+  - Arguments: `file` (string)
+  - Flags: `--track` (string), `--edit-id` (string), `--obb-main` (string), `--obb-patch` (string), `--obb-main-ref-version` (int64), `--obb-patch-ref-version` (int64), `--no-auto-commit` (bool), `--in-progress-review-behaviour` (string), `--dry-run` (bool)
+- `publish release` — Create or update a release
+  - Flags: `--track` (string), `--name` (string), `--status` (string), `--version-codes` ([]string), `--retain-version-codes` ([]string), `--in-app-update-priority` (int), `--release-notes-file` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--in-progress-review-behaviour` (string), `--dry-run` (bool), `--wait` (bool), `--wait-timeout` (string)
+- `publish rollout` — Update rollout percentage
+  - Flags: `--track` (string), `--percentage` (float64), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish promote` — Promote a release between tracks
+  - Flags: `--from-track` (string), `--to-track` (string), `--percentage` (float64), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish halt` — Halt a production rollout
+  - Flags: `--track` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--confirm` (bool), `--dry-run` (bool)
+- `publish rollback` — Rollback to a previous version
+  - Flags: `--track` (string), `--version-code` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--confirm` (bool), `--dry-run` (bool)
+- `publish status` — Get track status
+  - Flags: `--track` (string)
+- `publish tracks` — List all tracks
+- `publish capabilities` — List publishing capabilities
+- `publish listing` — Manage store listing
+- `publish listing update` — Update store listing
+  - Flags: `--locale` (string), `--title` (string), `--short-desc` (string), `--full-desc` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish listing get` — Get store listing
+  - Flags: `--locale` (string)
+- `publish listing delete` — Delete store listing
+  - Flags: `--locale` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--confirm` (bool), `--dry-run` (bool), `--all` (bool)
+- `publish details` — Manage app details
+- `publish details get` — Get app details
+- `publish details update` — Update app details
+  - Flags: `--contact-email` (string), `--contact-phone` (string), `--contact-website` (string), `--default-language` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish details patch` — Patch app details
+  - Flags: `--contact-email` (string), `--contact-phone` (string), `--contact-website` (string), `--default-language` (string), `--update-mask` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish images` — Manage store images
+- `publish images upload` — Upload an image
+  - Arguments: `type` (string), `file` (string)
+  - Flags: `--locale` (string), `--sync-images` (bool), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish images list` — List images
+  - Arguments: `type` (string)
+  - Flags: `--locale` (string), `--edit-id` (string)
+- `publish images delete` — Delete an image
+  - Arguments: `type` (string), `id` (string)
+  - Flags: `--locale` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish images delete-all` — Delete all images for type
+  - Arguments: `type` (string)
+  - Flags: `--locale` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish assets` — Manage store assets
+- `publish assets upload` — Upload assets from directory
+  - Arguments: `dir` (string)
+  - Flags: `--category` (string), `--replace-all` (bool), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish assets spec` — Output asset validation matrix
+- `publish deobfuscation` — Manage deobfuscation files
+- `publish deobfuscation upload` — Upload deobfuscation file
+  - Arguments: `file` (string)
+  - Flags: `--type` (string), `--version-code` (int64), `--edit-id` (string), `--chunk-size` (int64), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish testers` — Manage testers
+- `publish testers add` — Add tester groups
+  - Flags: `--track` (string), `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish testers remove` — Remove tester groups
+  - Flags: `--track` (string), `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish testers list` — List tester groups
+  - Flags: `--track` (string)
+- `publish testers get` — Get tester groups for a track
+  - Flags: `--track` (string)
+- `publish builds` — Manage uploaded builds
+- `publish builds list` — List uploaded builds
+  - Flags: `--type` (string), `--edit-id` (string)
+- `publish builds get` — Get build details
+  - Arguments: `version-code` (int64)
+  - Flags: `--type` (string), `--edit-id` (string)
+- `publish builds expire` — Expire a build from tracks
+  - Arguments: `version-code` (int64)
+  - Flags: `--edit-id` (string), `--no-auto-commit` (bool), `--confirm` (bool), `--dry-run` (bool)
+- `publish builds expire-all` — Expire all builds from tracks
+  - Flags: `--edit-id` (string), `--no-auto-commit` (bool), `--confirm` (bool), `--dry-run` (bool)
+- `publish beta-groups` — Beta group management (ASC compatibility)
+- `publish beta-groups list` — List beta groups
+  - Flags: `--track` (string)
+- `publish beta-groups get` — Get beta group details
+  - Arguments: `group` (string)
+- `publish beta-groups create` — Create beta group
+  - Arguments: `group` (string)
+  - Flags: `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish beta-groups update` — Update beta group testers
+  - Arguments: `group` (string)
+  - Flags: `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish beta-groups delete` — Delete beta group
+  - Arguments: `group` (string)
+- `publish beta-groups add-testers` — Add tester Google Groups to a beta group
+  - Arguments: `group` (string)
+  - Flags: `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish beta-groups remove-testers` — Remove tester Google Groups from a beta group
+  - Arguments: `group` (string)
+  - Flags: `--groups` ([]string), `--edit-id` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `publish internal-share` — Upload artifacts for internal sharing
+- `publish internal-share upload` — Upload artifact for internal sharing
+  - Arguments: `file` (string)
+  - Flags: `--dry-run` (bool)
+- `reviews` — Review management commands
+- `reviews list` — List user reviews
+  - Flags: `--min-rating` (int), `--max-rating` (int), `--language` (string), `--start-date` (string), `--end-date` (string), `--scan-limit` (int), `--include-review-text` (bool), `--translation-language` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `reviews get` — Get a review by ID
+  - Arguments: `review-id` (string)
+  - Flags: `--include-review-text` (bool), `--translation-language` (string)
+- `reviews reply` — Reply to a review
+  - Arguments: `review-id` (string)
+  - Flags: `--text` (string), `--template-file` (string), `--max-actions` (int), `--rate-limit` (string), `--dry-run` (bool)
+- `reviews response-get` — Get response for a review
+  - Arguments: `review-id` (string)
+- `reviews response-delete` — Delete response for a review
+  - Arguments: `review-id` (string)
+- `vitals` — Android vitals commands
+- `vitals crashes` — Query crash rate data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals anrs` — Query ANR rate data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals errors` — Search and report errors
+- `vitals errors issues` — Search error issues
+  - Flags: `--query` (string), `--interval` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool), `--sample-error-report-limit` (int64)
+- `vitals errors reports` — Search error reports
+  - Flags: `--query` (string), `--interval` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool), `--deobfuscate` (bool)
+- `vitals errors counts` — Error count metrics
+- `vitals errors counts get` — Get error count metrics
+- `vitals errors counts query` — Query error counts over time
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals metrics` — Query performance metrics
+- `vitals metrics excessive-wakeups` — Query excessive wakeups data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals metrics slow-rendering` — Query slow rendering data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals metrics slow-start` — Query slow start data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals metrics stuck-wakelocks` — Query stuck wakelocks data
+  - Flags: `--start-date` (string), `--end-date` (string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals anomalies` — Anomalies in vitals metrics
+- `vitals anomalies list` — List anomalies
+  - Flags: `--metric` (string), `--time-period` (string), `--min-severity` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals query` — Query vitals metrics
+  - Flags: `--start-date` (string), `--end-date` (string), `--metrics` ([]string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `vitals capabilities` — List available vitals metrics
+- `monitor` — Monitoring and alerting commands
+- `monitor watch` — Continuous vitals monitoring with threshold alerts
+  - Flags: `--metrics` ([]string), `--interval` (time.Duration), `--duration` (time.Duration), `--crash-threshold` (float64), `--anr-threshold` (float64), `--error-threshold` (float64), `--alert-on-breaches` (bool), `--format` (string)
+- `monitor rollout` — Monitor track rollout state and app vitals
+  - Flags: `--track` (string), `--duration` (time.Duration), `--check-interval` (time.Duration), `--crash-threshold` (float64), `--anr-threshold` (float64), `--error-threshold` (float64), `--alert-on-breaches` (bool), `--exit-on-degradation` (bool), `--dry-run` (bool), `--format` (string)
+- `monitor anomalies` — Detect statistical anomalies in vitals metrics
+  - Flags: `--metrics` ([]string), `--baseline-period` (int), `--sensitivity` (string), `--since` (string), `--format` (string)
+- `monitor dashboard` — Generate monitoring dashboard data
+  - Flags: `--metrics` ([]string), `--period` (int), `--format` (string)
+- `monitor report` — Generate scheduled monitoring reports
+  - Flags: `--period` (string), `--format` (string), `--include-raw-data` (bool)
+- `monitor webhooks` — Manage monitoring webhooks (simulated - no Play API)
+- `monitor webhooks list` — List configured webhooks (simulated)
+- `analytics` — Analytics commands
+- `analytics query` — Query analytics data
+  - Flags: `--start-date` (string), `--end-date` (string), `--metrics` ([]string), `--dimensions` ([]string), `--format` (string), `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `analytics capabilities` — List analytics capabilities
+- `purchases` — Purchase verification commands
+- `purchases products` — Product purchases
+- `purchases products acknowledge` — Acknowledge a product purchase
+  - Flags: `--product-id` (string), `--token` (string), `--developer-payload` (string)
+- `purchases products consume` — Consume a product purchase
+  - Flags: `--product-id` (string), `--token` (string)
+- `purchases subscriptions` — Subscription purchases
+- `purchases subscriptions acknowledge` — Acknowledge a subscription purchase
+  - Flags: `--subscription-id` (string), `--token` (string), `--developer-payload` (string)
+- `purchases subscriptions cancel` — Cancel a subscription
+  - Flags: `--subscription-id` (string), `--token` (string)
+- `purchases subscriptions defer` — Defer a subscription renewal
+  - Flags: `--subscription-id` (string), `--token` (string), `--expected-expiry` (string), `--desired-expiry` (string)
+- `purchases subscriptions refund` — Refund a subscription
+  - Flags: `--subscription-id` (string), `--token` (string)
+- `purchases subscriptions revoke` — Revoke a subscription
+  - Flags: `--subscription-id` (string), `--token` (string), `--revoke-type` (string)
+- `purchases verify` — Verify purchase
+  - Flags: `--product-id` (string), `--token` (string), `--environment` (string), `--type` (string)
+- `purchases voided` — Voided purchases
+- `purchases voided list` — List voided purchases
+  - Flags: `--start-time` (string), `--end-time` (string), `--type` (string), `--max-results` (int64), `--page-token` (string), `--all` (bool)
+- `purchases capabilities` — List purchase verification capabilities
+- `monetization` — Monetization commands
+- `monetization products` — Manage products
+- `monetization products list` — List in-app products
+  - Flags: `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `monetization products get` — Get an in-app product
+  - Arguments: `product-id` (string)
+- `monetization products create` — Create an in-app product
+  - Flags: `--product-id` (string), `--type` (string), `--default-price` (string), `--status` (string)
+- `monetization products update` — Update an in-app product
+  - Arguments: `product-id` (string)
+  - Flags: `--default-price` (string), `--status` (string)
+- `monetization products delete` — Delete an in-app product
+  - Arguments: `product-id` (string)
+- `monetization subscriptions` — Manage subscriptions
+- `monetization subscriptions list` — List subscription products
+  - Flags: `--page-size` (int64), `--page-token` (string), `--all` (bool), `--show-archived` (bool)
+- `monetization subscriptions get` — Get a subscription product
+  - Arguments: `subscription-id` (string)
+- `monetization subscriptions create` — Create a subscription
+  - Flags: `--subscription-id` (string), `--file` (string)
+- `monetization subscriptions update` — Update a subscription
+  - Arguments: `subscription-id` (string)
+  - Flags: `--file` (string)
+- `monetization subscriptions patch` — Patch a subscription
+  - Arguments: `subscription-id` (string)
+  - Flags: `--file` (string), `--update-mask` (string), `--allow-missing` (bool)
+- `monetization subscriptions delete` — Delete a subscription
+  - Arguments: `subscription-id` (string)
+  - Flags: `--confirm` (bool)
+- `monetization subscriptions archive` — Archive a subscription
+  - Arguments: `subscription-id` (string)
+- `monetization subscriptions batch-get` — Batch get subscriptions
+  - Flags: `--i-ds` ([]string)
+- `monetization subscriptions batch-update` — Batch update subscriptions
+  - Flags: `--file` (string)
+- `monetization one-time-products` — Manage one-time products
+- `monetization one-time-products list` — List one-time products
+  - Flags: `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `monetization one-time-products get` — Get a one-time product
+  - Arguments: `product-id` (string)
+- `monetization one-time-products create` — Create a one-time product
+  - Flags: `--product-id` (string), `--file` (string)
+- `monetization one-time-products update` — Update a one-time product
+  - Arguments: `product-id` (string)
+  - Flags: `--file` (string)
+- `monetization one-time-products delete` — Delete a one-time product
+  - Arguments: `product-id` (string)
+- `monetization one-time-products batch-get` — Batch get one-time products
+  - Flags: `--i-ds` ([]string)
+- `monetization one-time-products batch-update` — Batch update one-time products
+  - Flags: `--file` (string)
+- `monetization base-plans` — Manage base plans
+- `monetization base-plans activate` — Activate a base plan
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+- `monetization base-plans deactivate` — Deactivate a base plan
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+- `monetization base-plans delete` — Delete a base plan
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--confirm` (bool)
+- `monetization base-plans migrate-prices` — Migrate base plan prices
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--region-code` (string), `--price-micros` (int64)
+- `monetization base-plans batch-migrate` — Batch migrate base plan prices
+  - Arguments: `subscription-id` (string)
+  - Flags: `--file` (string)
+- `monetization base-plans batch-update-states` — Batch update base plan states
+  - Arguments: `subscription-id` (string)
+  - Flags: `--file` (string)
+- `monetization offers` — Manage offers
+- `monetization offers create` — Create an offer
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--offer-id` (string), `--file` (string)
+- `monetization offers get` — Get an offer
+  - Arguments: `subscription-id` (string), `base-plan-id` (string), `offer-id` (string)
+- `monetization offers list` — List offers
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `monetization offers delete` — Delete an offer
+  - Arguments: `subscription-id` (string), `base-plan-id` (string), `offer-id` (string)
+  - Flags: `--confirm` (bool)
+- `monetization offers activate` — Activate an offer
+  - Arguments: `subscription-id` (string), `base-plan-id` (string), `offer-id` (string)
+- `monetization offers deactivate` — Deactivate an offer
+  - Arguments: `subscription-id` (string), `base-plan-id` (string), `offer-id` (string)
+- `monetization offers batch-get` — Batch get offers
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--offer-i-ds` ([]string)
+- `monetization offers batch-update` — Batch update offers
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--file` (string)
+- `monetization offers batch-update-states` — Batch update offer states
+  - Arguments: `subscription-id` (string), `base-plan-id` (string)
+  - Flags: `--file` (string)
+- `monetization capabilities` — List monetization capabilities
+- `permissions` — Permissions management
+- `permissions users` — Manage users
+- `permissions users add` — Add a user
+  - Flags: `--email` (string), `--role` (string)
+- `permissions users remove` — Remove a user
+  - Flags: `--email` (string)
+- `permissions users list` — List users
+- `permissions grants` — Manage grants
+- `permissions grants add` — Add a grant
+  - Flags: `--email` (string), `--grant` (string), `--expiry` (string)
+- `permissions grants remove` — Remove a grant
+  - Flags: `--email` (string), `--grant` (string)
+- `permissions grants list` — List grants
+  - Flags: `--email` (string)
+- `permissions list` — List permissions
+- `recovery` — App recovery commands
+- `recovery list` — List recovery actions
+  - Flags: `--status` (string)
+- `recovery create` — Create recovery action
+  - Flags: `--type` (string), `--target` (string), `--reason` (string)
+- `recovery deploy` — Deploy recovery
+  - Arguments: `id` (string)
+- `recovery cancel` — Cancel recovery
+  - Arguments: `id` (string)
+  - Flags: `--reason` (string)
+- `apps` — App discovery commands
+- `apps list` — List apps in the developer account
+  - Flags: `--page-size` (int64), `--page-token` (string), `--all` (bool)
+- `apps get` — Get app details
+  - Arguments: `package` (string)
+- `games` — Google Play Games services
+- `games achievements` — Manage game achievements
+- `games achievements reset` — Reset achievements
+  - Arguments: `achievement-id` (string)
+  - Flags: `--all-players` (bool), `--i-ds` ([]string)
+- `games scores` — Manage leaderboard scores
+- `games scores reset` — Reset scores on a leaderboard
+  - Arguments: `leaderboard-id` (string)
+  - Flags: `--all-players` (bool), `--i-ds` ([]string)
+- `games events` — Manage game events
+- `games events reset` — Reset game events
+  - Arguments: `event-id` (string)
+  - Flags: `--all-players` (bool), `--i-ds` ([]string)
+- `games players` — Manage player visibility
+- `games players hide` — Hide a player
+  - Arguments: `player-id` (string)
+  - Flags: `--application-id` (string)
+- `games players unhide` — Unhide a player
+  - Arguments: `player-id` (string)
+  - Flags: `--application-id` (string)
+- `games capabilities` — List Games management capabilities
+- `integrity` — Play Integrity API commands
+- `integrity decode` — Decode integrity token
+  - Arguments: `token` (string)
+  - Flags: `--verify` (bool)
+- `migrate` — Migration commands
+- `custom-app` — Custom app publishing
+- `generated-apks` — Generated APKs management
+- `generated-apks list` — List generated APK variants for a bundle
+  - Flags: `--version-code` (int64), `--device-tier-config-id` (string)
+- `generated-apks download` — Download a generated APK
+  - Flags: `--version-code` (int64), `--download-id` (string), `--output-file` (string), `--device-tier-config-id` (string)
+- `system-apks` — System APKs management
+- `system-apks variants` — System APK variants management
+- `system-apks variants list` — List system APK variants for a version code
+  - Flags: `--version-code` (int64)
+- `system-apks variants get` — Get a specific system APK variant
+  - Flags: `--version-code` (int64), `--variant-id` (int64)
+- `system-apks variants create` — Create a system APK variant for a device spec
+  - Flags: `--version-code` (int64), `--device-spec` (string), `--file` (string), `--no-auto-commit` (bool), `--dry-run` (bool)
+- `system-apks variants download` — Download a system APK variant
+  - Flags: `--version-code` (int64), `--variant-id` (int64), `--output-file` (string)
+- `grouping` — App access grouping
+- `version` — Show version information
+- `check-update` — Check for available updates
+  - Flags: `--force` (bool), `--format` (string)
+- `completion` — Generate shell completion scripts
+  - Arguments: `shell` (string)
+- `maintenance` — System maintenance and monitoring commands
+- `maintenance drift` — Detect API drift between discovery and client library
+  - Flags: `--discovery-url` (string), `--format` (string), `--output-file` (string), `--threshold` (int), `--verbose-drift` (bool)
+- `maintenance multi-drift` — Monitor drift across multiple Google APIs
+  - Flags: `--ap-is` ([]string), `--format` (string), `--output-dir` (string)
+- `maintenance health` — Check system health and dependencies
+  - Flags: `--check-api` (bool), `--check-auth` (bool), `--check-config` (bool)
+- `maintenance update-check` — Check for CLI updates
+  - Flags: `--force` (bool), `--format` (string)
+- `bulk` — Batch operations for uploads and updates
+- `bulk upload` — Upload multiple APKs/AABs in parallel
+  - Arguments: `files` ([]string)
+  - Flags: `--track` (string), `--edit-id` (string), `--no-auto-commit` (bool), `--in-progress-review-behaviour` (string), `--dry-run` (bool), `--max-parallel` (int)
+- `bulk listings` — Update store listings across multiple locales
+  - Flags: `--data-file` (string), `--edit-id` (string), `--dry-run` (bool)
+- `bulk images` — Batch upload images for multiple types
+  - Flags: `--image-dir` (string), `--locale` (string), `--edit-id` (string), `--dry-run` (bool), `--max-parallel` (int)
+- `bulk tracks` — Update multiple tracks at once
+  - Flags: `--tracks` ([]string), `--version-codes` ([]string), `--status` (string), `--name` (string), `--edit-id` (string), `--dry-run` (bool)
+- `compare` — Compare metrics across multiple apps
+- `compare vitals` — Compare vitals metrics across multiple apps
+  - Flags: `--packages` ([]string), `--metric` (string), `--start-date` (string), `--end-date` (string), `--format` (string)
+- `compare reviews` — Compare review metrics across apps
+  - Flags: `--packages` ([]string), `--start-date` (string), `--end-date` (string), `--include-sentiment` (bool), `--format` (string)
+- `compare releases` — Compare current track releases across apps
+  - Flags: `--packages` ([]string), `--track` (string), `--limit` (int)
+- `compare subscriptions` — Compare subscription metrics
+  - Flags: `--packages` ([]string), `--subscriptions` ([]string), `--period` (string)
+- `release-mgmt` — Advanced release management
+- `release-mgmt calendar` — Show upcoming and past releases
+  - Flags: `--track` (string), `--days-ahead` (int), `--days-behind` (int), `--format` (string)
+- `release-mgmt conflicts` — Detect version code conflicts
+  - Flags: `--version-codes` ([]string), `--check-track` (string), `--suggest-fix` (bool)
+- `release-mgmt strategy` — Get rollback/roll-forward recommendations
+  - Flags: `--track` (string), `--current-version` (string), `--health-threshold` (float64), `--dry-run` (bool)
+- `release-mgmt history` — Show detailed release history
+  - Flags: `--track` (string), `--limit` (int), `--include-vitals` (bool), `--format` (string)
+- `release-mgmt notes` — Manage release notes across locales
+  - Flags: `--action` (string), `--track` (string), `--version-code` (string), `--source-locale` (string), `--target-locales` ([]string), `--file` (string), `--format` (string)
+- `testing` — Testing and QA tools
+- `testing prelaunch` — Trigger or check pre-launch report
+  - Flags: `--action` (string), `--edit-id` (string), `--max-wait-time` (string), `--format` (string)
+- `testing device-lab` — Run tests on Firebase Test Lab
+  - Flags: `--app-file` (string), `--test-file` (string), `--devices` ([]string), `--test-timeout` (string), `--async` (bool), `--test-type` (string)
+- `testing screenshots` — Capture screenshots across devices
+  - Flags: `--app-file` (string), `--devices` ([]string), `--orientations` ([]string), `--locales` ([]string), `--output-dir` (string), `--test-lab` (bool)
+- `testing validate` — Comprehensive app validation
+  - Flags: `--app-file` (string), `--checks` ([]string), `--strict` (bool)
+- `testing compatibility` — Check device compatibility
+  - Flags: `--app-file` (string), `--min-sdk` (int), `--target-sdk` (int), `--device-catalog` (string), `--format` (string)
+- `automation` — CI/CD release automation
+- `automation release-notes` — Generate release notes from git history or PRs
+  - Flags: `--source` (string), `--format` (string), `--output-file` (string), `--since` (string), `--until` (string), `--max-commits` (int)
+- `automation rollout` — Automated staged rollout with health checks
+  - Flags: `--track` (string), `--start-percentage` (float64), `--target-percentage` (float64), `--step-size` (float64), `--step-interval` (time.Duration), `--health-threshold` (float64), `--edit-id` (string), `--dry-run` (bool), `--wait` (bool), `--auto-rollback` (bool)
+- `automation promote` — Smart promote with optional verification
+  - Flags: `--from-track` (string), `--to-track` (string), `--version-codes` ([]int64), `--verify` (bool), `--verify-timeout` (time.Duration), `--edit-id` (string), `--dry-run` (bool), `--wait` (bool)
+- `automation validate` — Comprehensive pre-release validation
+  - Flags: `--edit-id` (string), `--checks` ([]string), `--strict` (bool), `--dry-run` (bool)
+- `automation monitor` — Monitor release health after rollout
+  - Flags: `--track` (string), `--duration` (time.Duration), `--check-interval` (time.Duration), `--crash-threshold` (float64), `--anr-threshold` (float64), `--error-threshold` (float64), `--auto-alert` (bool), `--exit-on-degradation` (bool), `--dry-run` (bool)
+- `workflow` — Declarative workflow execution
+- `workflow run` — Execute a workflow from a JSON file
+  - Flags: `--file` (string), `--resume` (string), `--dry-run` (bool), `--force` (bool), `--watch` (bool), `--watch-format` (string), `--env` (map[string]string)
+- `workflow list` — List available workflows and run history
+  - Flags: `--all` (bool)
+- `workflow show` — Show workflow definition and details
+  - Arguments: `workflow` (string)
+- `workflow status` — Show status of a workflow run
+  - Arguments: `run-id` (string)
+- `workflow init` — Create a new workflow from template
+  - Arguments: `name` (string)
+  - Flags: `--template` (string), `--file` (string), `--app-package` (string)
+- `workflow logs` — Show logs from a workflow run step
+  - Arguments: `run-id` (string), `step` (string)
+- `workflow validate` — Validate workflow file for errors
+  - Arguments: `file` (string)
+- `validate` — Submission readiness / pre-publish validation report
+  - Flags: `--track` (string), `--file` (string), `--strict` (bool), `--dry-run` (bool), `--network` (bool)
+- `extension` — Manage CLI extensions
+- `extension install` — Install an extension
+  - Arguments: `source` (string)
+  - Flags: `--pin` (bool), `--force` (bool)
+- `extension list` — List installed extensions
+  - Flags: `--format` (string)
+- `extension remove` — Remove an extension
+  - Arguments: `name` (string)
+- `extension upgrade` — Upgrade an extension
+  - Arguments: `name` (string)
+  - Flags: `--all` (bool), `--force` (bool), `--pin` (bool)
+- `extension exec` — Execute an extension explicitly
+  - Arguments: `name` (string), `args` ([]string)
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- Global flags: `--help` (kong.helpFlag), `--package` (string), `--output` (string), `--pretty` (bool), `--timeout` (time.Duration), `--store-tokens` (string), `--fields` (string), `--quiet` (bool), `--verbose` (bool), `--key-path` (string), `--profile` (string), `--cache-dir` (string), `--version` (bool), `--dry-run` (bool), `--no-input` (bool)
+<!-- END GENERATED CLI REFERENCE -->

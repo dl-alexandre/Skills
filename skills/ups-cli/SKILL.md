@@ -1,78 +1,55 @@
 ---
 name: ups-cli
-description: Track UPS shipments and manage shipping using the ups CLI. Use when working with package tracking, shipping labels, rates, or when the user mentions UPS, package tracking, shipping, or ups.
+description: Track UPS shipments and manage shipping workflows through the ups CLI.
 ---
 
 # UPS CLI
 
-Track and manage UPS shipments using the `ups` command-line tool.
+Use `ups` for UPS shipment tracking and shipping tasks supported by the installed CLI.
 
-## Prerequisites
+## Discover the supported interface
+
+Use the CLI's schema as the source of truth for application commands, arguments, and flags. The reference below is generated from that schema.
 
 ```bash
 ups --version
-export UPS_API_KEY='your-api-key'
-export UPS_USERNAME='your-username'
-export UPS_PASSWORD='your-password'
+ups schema
+ups doctor
 ups auth status
+ups completion bash
+ups check-update
 ```
 
-## Authentication
+## Working guidance
 
-- API key, username, and password from UPS Developer Kit
-- Environment variables: `UPS_API_KEY`, `UPS_USERNAME`, `UPS_PASSWORD`
+- Confirm the shipment, origin, destination, and requested service before taking a shipping action.
+- Treat label creation, pickup changes, and other operational changes as user-authorized actions; confirm their details before submitting.
+- Do not assume API credential names, authentication fields, or command flags; use the CLI's documented setup and inspect its schema.
 
-## Package Tracking
+## Generated command reference
 
-### Track Shipments
-
-```bash
-ups track TRACKING_NUMBER
-ups track TRACKING_NUMBER --details
-ups track TRACKING_NUMBER --proof-of-delivery
-```
-
-### Batch Tracking
-
-```bash
-ups track --file tracking-numbers.txt
-ups track 1Z999AA10123456784 1Z999AA10234567895 --summary
-```
-
-### History
-
-```bash
-ups history --days 30 --status delivered
-ups recent --limit 20
-```
-
-## Shipping Rates
-
-```bash
-ups rates --from "90210" --to "10001" --weight 5lbs
-ups rates --from ZIP --to ZIP --weight WEIGHT --dimensions LxWxH --service ground
-ups rates compare --from ZIP --to ZIP --weight 10lbs
-```
-
-## Shipping Labels
-
-```bash
-ups label create --from SHIPPER_JSON --to RECIPIENT_JSON --package PACKAGE_JSON
-ups label void LABEL_ID --confirm
-ups label reprint LABEL_ID
-```
-
-## Pickup & Drop-off
-
-```bash
-ups pickup schedule --date 2024-06-15 --time "14:00-16:00"
-ups pickup cancel PICKUP_ID
-ups locations --near "90210" --type "UPS Store"
-```
-
-## Agent Best Practices
-
-1. **Tracking numbers**: Validate format before querying
-2. **Rate shopping**: Use `compare` for best service/price
-3. **Address validation**: Use `--validate` before creating labels
-4. **Reference numbers**: Use for internal tracking
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `ups schema`; command paths omit the binary name._
+- `version` — Show version information
+- `check-update` — Check for available updates
+  - Flags: `--force` (bool)
+- `completion` — Generate shell completion script
+  - Arguments: `shell` (string)
+- `track` — Track one or more UPS shipments
+  - Arguments: `tracking-numbers` ([]string)
+  - Flags: `--file` (string), `--raw` (bool)
+- `exceptions` — Report delivery exceptions for UPS shipments
+  - Arguments: `tracking-numbers` ([]string)
+  - Flags: `--file` (string)
+- `rate` — Get shipping rates
+  - Flags: `--from` (string), `--to` (string), `--weight` (string), `--country-from` (string), `--country-to` (string), `--weight-unit` (string), `--service` (string), `--compare` (bool), `--shipper` (string), `--raw` (bool)
+- `ship` — Create or validate shipments
+  - Flags: `--from` (string), `--to` (string), `--shipper` (string), `--country-from` (string), `--country-to` (string), `--weight` (string), `--weight-unit` (string), `--service` (string), `--account` (string), `--request-id` (string), `--label-format` (string), `--label-out` (string), `--force` (bool), `--validate` (bool), `--create` (bool), `--confirm-production` (bool), `--confirm-charge` (bool), `--raw` (bool)
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- `auth` — Authentication
+- `auth status` — Report local credential sources
+  - Flags: `--offline` (bool)
+- Global flags: `--help` (kong.helpFlag), `--config-file` (string), `--api-url` (string), `--timeout` (int), `--no-cache` (bool), `--cache-dir` (string), `--cache-ttl` (int), `--verbose` (bool), `--debug` (bool), `--format` (string), `--version` (bool), `--output` (string), `--dry-run` (bool), `--quiet` (bool), `--no-input` (bool), `--profile` (string)
+<!-- END GENERATED CLI REFERENCE -->

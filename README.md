@@ -21,6 +21,32 @@ A collection of Agent Skills for all CLI tools in the monorepo. These skills pro
 
 Skills follow the Agent Skills format.
 
+## CLI command references
+
+The 13 tool skills keep application command paths and options in a generated
+reference block. `scripts/sync_cli_references.py` reads each executable's JSON
+schema with only the `<tool> schema` command. It checks hand-written command
+examples by parsing their text; it never runs them.
+
+The generator does not guess application commands; refresh these blocks from
+the binaries whenever their schemas change.
+
+After building the CLI binaries into one directory, generate and verify the
+references with:
+
+```bash
+python3 scripts/sync_cli_references.py --bin-dir /path/to/cli-binaries
+python3 scripts/sync_cli_references.py --bin-dir /path/to/cli-binaries --check
+```
+
+The binary directory must contain executables named `abc`, `aca`, `ams`,
+`ask`, `cimis`, `gdrv`, `gpd`, `grokipedia`, `mpr`, `ups`, `unifi`, `usm`,
+and `x`. Tests use a schema fixture and do not require built CLIs:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
 ## Available Skills
 
 ### Apple Business Connect (abc)
@@ -209,17 +235,6 @@ Local UniFi Controller CLI for on-premise network management.
 - You want to list sites, devices, and clients directly from the controller
 - You're troubleshooting network issues locally
 
-**Key commands:**
-- `unifi init` - Setup configuration
-- `unifi sites list` - List all sites on controller
-- `unifi devices list` - List all UniFi devices (APs, switches, gateways)
-- `unifi clients list` - List connected clients
-
-**Authentication:**
-- Local admin account (not cloud/SSO)
-- Environment variables: `UNIFI_USERNAME`, `UNIFI_PASSWORD`
-- Session-based auth handled automatically
-
 ---
 
 ### UniFi Site Manager (usm)
@@ -231,17 +246,6 @@ UniFi Site Manager CLI for cloud-based site management.
 - You need to monitor UniFi sites across multiple locations
 - You want to list sites and devices via the cloud API
 - You're managing UniFi deployments at scale
-
-**Key commands:**
-- `usm init` - Setup configuration
-- `usm sites list` - List all sites with filtering
-- `usm sites get <id>` - Get specific site details
-- `usm whoami` - Verify authentication
-
-**Authentication:**
-- API key from unifi.ui.com (Settings → Control Plane → Integrations → API Keys)
-- Environment variable: `USM_API_KEY`
-- Never stored in config file
 
 ---
 

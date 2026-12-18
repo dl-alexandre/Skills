@@ -1,70 +1,594 @@
 ---
 name: gdrv-cli
-description: Manage Google Drive files using the gdrv CLI. Use when working with file uploads, downloads, folder management, permissions, or when the user mentions Google Drive, cloud storage, file backups, or gdrv.
+description: Manage Google Drive files, folders, and permissions through the gdrv CLI.
 ---
 
 # Google Drive CLI
 
-Manage Google Drive using the `gdrv` command-line tool.
+Use `gdrv` for Google Drive file, folder, and sharing workflows.
 
-## Prerequisites
+## Discover the supported interface
+
+Use the CLI's schema as the source of truth for application commands, arguments, and flags. The reference below is generated from that schema.
 
 ```bash
 gdrv --version
-export GDRV_CREDENTIALS='path/to/credentials.json'
-gdrv auth login
+gdrv schema
+gdrv doctor
+gdrv auth status
+gdrv completion bash
+gdrv check-update
 ```
 
-## Authentication
+## Working guidance
 
-- Service account or OAuth2 credentials
-- Environment variable: `GDRV_CREDENTIALS`
-- OAuth flow: `gdrv auth login`
+- Confirm the target Drive file or folder before moving, replacing, or deleting content.
+- Review sharing recipients and permission levels before changing access.
+- Do not assume credential formats, environment variable names, or login commands; use the CLI's documented setup and inspect authentication status.
 
-## File Operations
+## Generated command reference
 
-### Upload
-
-```bash
-gdrv upload file.txt --folder "Backups"
-gdrv upload ./folder --recursive --folder "Archive"
-```
-
-### Download
-
-```bash
-gdrv download FILE_ID --output ./downloads
-gdrv download --query "name contains 'Report'" --output ./reports
-```
-
-### List & Search
-
-```bash
-gdrv list --folder "Documents" --limit 100
-gdrv search "*.pdf" --folder "Reports"
-gdrv list --trashed
-```
-
-## Folder Management
-
-```bash
-gdrv folder create "New Folder" --parent PARENT_ID
-gdrv folder list --parent ROOT
-gdrv folder delete FOLDER_ID --confirm
-```
-
-## Permissions
-
-```bash
-gdrv share FILE_ID --email user@example.com --role editor
-gdrv share FILE_ID --anyone --role viewer
-gdrv permissions list FILE_ID
-gdrv permissions revoke FILE_ID PERMISSION_ID
-```
-
-## Agent Best Practices
-
-1. **Use folder names** when possible; resolve IDs with `gdrv list`
-2. **Recursive uploads** for directory backups
-3. **Query syntax** for complex searches
-4. **Service accounts** for automation (no user interaction)
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `gdrv schema`; command paths omit the binary name._
+- `version` — Print the version number
+- `about` — Display Drive account information and API capabilities
+  - Flags: `--fields` (string)
+- `files` — File operations
+- `files list` — List files
+  - Flags: `--parent` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--order-by` (string), `--include-trashed` (bool), `--fields` (string), `--paginate` (bool)
+- `files get` — Get file metadata
+  - Arguments: `file-id` (string)
+  - Flags: `--fields` (string)
+- `files upload` — Upload a file
+  - Arguments: `local-path` (string)
+  - Flags: `--parent` (string), `--name` (string), `--mime-type` (string)
+- `files download` — Download a file
+  - Arguments: `file-id` (string)
+  - Flags: `--file-output` (string), `--mime-type` (string), `--doc` (bool)
+- `files delete` — Delete a file
+  - Arguments: `file-id` (string)
+  - Flags: `--permanent` (bool), `--skip-confirmation` (bool)
+- `files copy` — Copy a file
+  - Arguments: `file-id` (string)
+  - Flags: `--name` (string), `--parent` (string)
+- `files move` — Move a file
+  - Arguments: `file-id` (string)
+  - Flags: `--parent` (string)
+- `files trash` — Move file to trash
+  - Arguments: `file-id` (string)
+- `files restore` — Restore file from trash
+  - Arguments: `file-id` (string)
+- `files revisions` — List file revisions
+- `files revisions list` — List file revisions
+  - Arguments: `file-id` (string)
+- `files revisions download` — Download a specific revision
+  - Arguments: `file-id` (string), `revision-id` (string)
+  - Flags: `--revision-output` (string)
+- `files revisions restore` — Restore file to a specific revision
+  - Arguments: `file-id` (string), `revision-id` (string)
+- `files list-trashed` — List trashed files
+  - Flags: `--query` (string), `--limit` (int), `--page-token` (string), `--order-by` (string), `--fields` (string), `--paginate` (bool)
+- `files export-formats` — Show available export formats for a file
+  - Arguments: `file-id` (string)
+- `files batch-upload` — Upload multiple files
+  - Arguments: `paths` ([]string)
+  - Flags: `--files-from` (string), `--parent` (string), `--workers` (int), `--continue-on-error` (bool)
+- `files batch-download` — Download multiple files
+  - Arguments: `file-ids` ([]string)
+  - Flags: `--ids-from` (string), `--output-dir` (string), `--workers` (int), `--continue-on-error` (bool), `--mime-type` (string)
+- `files batch-delete` — Delete multiple files
+  - Arguments: `file-ids` ([]string)
+  - Flags: `--ids-from` (string), `--workers` (int), `--continue-on-error` (bool), `--permanent` (bool)
+- `files duplicates` — Report duplicate files by checksum
+  - Flags: `--parent` (string), `--max-files` (int)
+- `folders` — Folder operations
+- `folders create` — Create a folder
+  - Arguments: `name` (string)
+  - Flags: `--parent` (string)
+- `folders list` — List folder contents
+  - Arguments: `folder-id` (string)
+  - Flags: `--page-size` (int), `--page-token` (string), `--paginate` (bool)
+- `folders delete` — Delete a folder
+  - Arguments: `folder-id` (string)
+  - Flags: `--recursive` (bool)
+- `folders move` — Move a folder
+  - Arguments: `folder-id` (string), `new-parent-id` (string)
+- `folders get` — Get folder metadata
+  - Arguments: `folder-id` (string)
+  - Flags: `--fields` (string)
+- `auth` — Authentication commands
+- `auth login` — Authenticate with Google Drive
+  - Flags: `--scopes` ([]string), `--no-browser` (bool), `--wide` (bool), `--preset` (string), `--client-id` (*string), `--client-secret` (*string)
+- `auth logout` — Remove stored credentials
+- `auth service-account` — Authenticate with a service account
+  - Flags: `--key-file` (string), `--impersonate-user` (string), `--scopes` ([]string), `--wide` (bool), `--preset` (string)
+- `auth status` — Show authentication status
+  - Flags: `--offline` (bool)
+- `auth device` — Authenticate with device code flow
+  - Flags: `--wide` (bool), `--preset` (string)
+- `auth profiles` — List credential profiles
+- `auth diagnose` — Diagnose authentication configuration
+  - Flags: `--refresh-check` (bool)
+- `permissions` — Permission operations
+- `permissions list` — List permissions
+  - Arguments: `file-id` (string)
+- `permissions create` — Create a permission
+  - Arguments: `file-id` (string)
+  - Flags: `--type` (string), `--role` (string), `--email` (string), `--domain` (string), `--send-notification` (bool), `--message` (string), `--transfer-ownership` (bool), `--allow-discovery` (bool)
+- `permissions update` — Update a permission
+  - Arguments: `file-id` (string), `permission-id` (string)
+  - Flags: `--role` (string)
+- `permissions remove` — Remove a permission
+  - Arguments: `file-id` (string), `permission-id` (string)
+- `permissions create-link` — Create a public link
+  - Arguments: `file-id` (string)
+  - Flags: `--role` (string), `--allow-discovery` (bool)
+- `permissions audit` — Audit permissions
+- `permissions audit public` — Audit public files
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--include-permissions` (bool)
+- `permissions audit external` — Audit external shares
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--internal-domain` (string), `--include-permissions` (bool)
+- `permissions audit anyone-with-link` — Audit anyone-with-link files
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--include-permissions` (bool)
+- `permissions audit user` — Audit user access
+  - Arguments: `email` (string)
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--include-permissions` (bool)
+- `permissions analyze` — Analyze folder permissions
+  - Arguments: `folder-id` (string)
+  - Flags: `--recursive` (bool), `--max-depth` (int), `--include-details` (bool), `--internal-domain` (string)
+- `permissions report` — Generate permission report
+  - Arguments: `file-id` (string)
+  - Flags: `--internal-domain` (string)
+- `permissions bulk` — Bulk permission operations
+- `permissions bulk remove-public` — Bulk remove public access
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--max-files` (int), `--continue-on-error` (bool)
+- `permissions bulk update-role` — Bulk change role
+  - Flags: `--folder-id` (string), `--recursive` (bool), `--from-role` (string), `--to-role` (string), `--max-files` (int), `--continue-on-error` (bool)
+- `permissions search` — Search permissions
+  - Flags: `--email` (string), `--role` (string), `--folder-id` (string), `--recursive` (bool)
+- `drives` — Manage Shared Drives
+- `drives list` — List all Shared Drives
+  - Flags: `--page-size` (int), `--page-token` (string), `--paginate` (bool)
+- `drives get` — Get Shared Drive details
+  - Arguments: `drive-id` (string)
+- `sheets` — Google Sheets operations
+- `sheets list` — List spreadsheets
+  - Flags: `--parent` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--order-by` (string), `--fields` (string), `--paginate` (bool)
+- `sheets get` — Get spreadsheet metadata
+  - Arguments: `spreadsheet-id` (string)
+- `sheets create` — Create a spreadsheet
+  - Arguments: `name` (string)
+  - Flags: `--parent` (string)
+- `sheets batch-update` — Batch update spreadsheet
+  - Arguments: `spreadsheet-id` (string)
+  - Flags: `--requests` (string), `--requests-file` (string)
+- `sheets values` — Spreadsheet values operations
+- `sheets values get` — Get values from a range
+  - Arguments: `spreadsheet-id` (string), `range` (string)
+- `sheets values update` — Update values in a range
+  - Arguments: `spreadsheet-id` (string), `range` (string)
+  - Flags: `--values` (string), `--values-file` (string), `--value-input-option` (string)
+- `sheets values append` — Append values to a range
+  - Arguments: `spreadsheet-id` (string), `range` (string)
+  - Flags: `--values` (string), `--values-file` (string), `--value-input-option` (string)
+- `sheets values clear` — Clear values from a range
+  - Arguments: `spreadsheet-id` (string), `range` (string)
+- `docs` — Google Docs operations
+- `docs list` — List documents
+  - Flags: `--parent` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--order-by` (string), `--fields` (string), `--paginate` (bool)
+- `docs get` — Get document metadata
+  - Arguments: `document-id` (string)
+- `docs read` — Extract plain text from document
+  - Arguments: `document-id` (string)
+- `docs create` — Create a document
+  - Arguments: `name` (string)
+  - Flags: `--parent` (string)
+- `docs update` — Batch update document
+  - Arguments: `document-id` (string)
+  - Flags: `--requests` (string), `--requests-file` (string)
+- `slides` — Google Slides operations
+- `slides list` — List presentations
+  - Flags: `--parent` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--order-by` (string), `--fields` (string), `--paginate` (bool)
+- `slides get` — Get presentation metadata
+  - Arguments: `presentation-id` (string)
+- `slides read` — Extract text from all slides
+  - Arguments: `presentation-id` (string)
+- `slides create` — Create a presentation
+  - Arguments: `name` (string)
+  - Flags: `--parent` (string)
+- `slides update` — Batch update presentation
+  - Arguments: `presentation-id` (string)
+  - Flags: `--requests` (string), `--requests-file` (string)
+- `slides replace` — Replace text placeholders
+  - Arguments: `presentation-id` (string)
+  - Flags: `--data` (string), `--file` (string)
+- `admin` — Google Workspace Admin SDK operations
+- `admin users` — User management operations
+- `admin users list` — List users
+  - Flags: `--domain` (string), `--customer` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--fields` (string), `--paginate` (bool), `--order-by` (string)
+- `admin users get` — Get user details
+  - Arguments: `user-key` (string)
+  - Flags: `--fields` (string)
+- `admin users create` — Create a new user
+  - Arguments: `email` (string)
+  - Flags: `--given-name` (string), `--family-name` (string), `--password` (string)
+- `admin users delete` — Delete a user
+  - Arguments: `user-key` (string)
+- `admin users update` — Update a user
+  - Arguments: `user-key` (string)
+  - Flags: `--given-name` (string), `--family-name` (string), `--suspended` (string), `--org-unit-path` (string)
+- `admin users suspend` — Suspend a user
+  - Arguments: `user-key` (string)
+- `admin users unsuspend` — Unsuspend a user
+  - Arguments: `user-key` (string)
+- `admin groups` — Group management operations
+- `admin groups list` — List groups
+  - Flags: `--domain` (string), `--customer` (string), `--query` (string), `--limit` (int), `--page-token` (string), `--fields` (string), `--paginate` (bool), `--order-by` (string)
+- `admin groups get` — Get group details
+  - Arguments: `group-key` (string)
+  - Flags: `--fields` (string)
+- `admin groups create` — Create a new group
+  - Arguments: `email` (string), `name` (string)
+  - Flags: `--description` (string)
+- `admin groups delete` — Delete a group
+  - Arguments: `group-key` (string)
+- `admin groups update` — Update a group
+  - Arguments: `group-key` (string)
+  - Flags: `--name` (string), `--description` (string)
+- `admin groups members` — Group membership management
+- `admin groups members list` — List group members
+  - Arguments: `group-key` (string)
+  - Flags: `--limit` (int), `--page-token` (string), `--roles` (string), `--fields` (string), `--paginate` (bool)
+- `admin groups members add` — Add member to group
+  - Arguments: `group-key` (string), `member-email` (string)
+  - Flags: `--role` (string)
+- `admin groups members remove` — Remove member from group
+  - Arguments: `group-key` (string), `member-key` (string)
+- `groups` — Cloud Identity Groups operations (distinct from 'admin groups' which uses Admin SDK)
+- `groups list` — List Cloud Identity groups (uses Cloud Identity API, not Admin SDK)
+  - Flags: `--customer` (string), `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `groups members` — List memberships of a Cloud Identity group (uses Cloud Identity API, not Admin SDK)
+  - Arguments: `group-name` (string)
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `changes` — Drive Changes API operations
+- `changes start-page-token` — Get the starting page token
+- `changes list` — List changes since a page token
+  - Flags: `--page-token` (string), `--include-corpus-removals` (bool), `--include-items-from-all-drives` (bool), `--include-permissions-for-view` (string), `--include-removed` (bool), `--restrict-to-my-drive` (bool), `--supports-all-drives` (bool), `--limit` (int), `--fields` (string), `--spaces` (string), `--paginate` (bool)
+- `changes watch` — Watch for changes (webhook setup)
+  - Flags: `--page-token` (string), `--webhook-url` (string), `--include-corpus-removals` (bool), `--include-items-from-all-drives` (bool), `--include-permissions-for-view` (string), `--include-removed` (bool), `--restrict-to-my-drive` (bool), `--supports-all-drives` (bool), `--spaces` (string), `--expiration` (int64), `--token` (string)
+- `changes stop` — Stop watching for changes
+  - Arguments: `channel-id` (string), `resource-id` (string)
+- `labels` — Drive Labels API operations
+- `labels list` — List available labels
+  - Flags: `--customer` (string), `--view` (string), `--minimum-role` (string), `--published-only` (bool), `--limit` (int), `--page-token` (string), `--fields` (string)
+- `labels get` — Get label schema
+  - Arguments: `label-id` (string)
+  - Flags: `--view` (string), `--use-admin-access` (bool), `--fields` (string)
+- `labels create` — Create a label (admin only)
+  - Arguments: `name` (string)
+  - Flags: `--use-admin-access` (bool), `--language-code` (string)
+- `labels publish` — Publish a label (admin only)
+  - Arguments: `label-id` (string)
+  - Flags: `--use-admin-access` (bool)
+- `labels disable` — Disable a label (admin only)
+  - Arguments: `label-id` (string)
+  - Flags: `--use-admin-access` (bool), `--hide-in-search` (bool), `--show-in-apply` (bool)
+- `labels file` — File label operations
+- `labels file list` — List labels applied to a file
+  - Arguments: `file-id` (string)
+  - Flags: `--view` (string), `--fields` (string)
+- `labels file apply` — Apply a label to a file
+  - Arguments: `file-id` (string), `label-id` (string)
+  - Flags: `--fields` (string)
+- `labels file update` — Update label fields on a file
+  - Arguments: `file-id` (string), `label-id` (string)
+  - Flags: `--fields` (string)
+- `labels file remove` — Remove a label from a file
+  - Arguments: `file-id` (string), `label-id` (string)
+- `activity` — Drive Activity API operations
+- `activity query` — Query Drive activity
+  - Flags: `--file-id` (string), `--folder-id` (string), `--ancestor-name` (string), `--start-time` (string), `--end-time` (string), `--action-types` (string), `--user` (string), `--limit` (int), `--page-token` (string), `--fields` (string)
+- `forms` — Google Forms operations
+- `forms get` — Get form metadata and questions
+  - Arguments: `form-id` (string)
+- `forms responses` — List form responses
+  - Arguments: `form-id` (string)
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `forms create` — Create a new form
+  - Flags: `--title` (string)
+- `people` — Google People/Contacts operations
+- `people contacts` — Manage Google Contacts
+- `people contacts list` — List contacts
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool), `--sort` (string)
+- `people contacts search` — Search contacts
+  - Flags: `--query` (string), `--limit` (int)
+- `people contacts get` — Get a contact by resource name
+  - Arguments: `resource-name` (string)
+- `people contacts create` — Create a new contact
+  - Flags: `--given-name` (string), `--family-name` (string), `--email` (string), `--phone` (string)
+- `people contacts update` — Update an existing contact
+  - Arguments: `resource-name` (string)
+  - Flags: `--given-name` (string), `--family-name` (string), `--email` (string), `--phone` (string)
+- `people contacts delete` — Delete a contact
+  - Arguments: `resource-name` (string)
+- `people other-contacts` — Manage Other Contacts
+- `people other-contacts list` — List other contacts
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `people other-contacts search` — Search other contacts
+  - Flags: `--query` (string), `--limit` (int)
+- `people directory` — Domain directory people
+- `people directory list` — List domain directory people
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool), `--query` (string)
+- `people directory search` — Search domain directory
+  - Flags: `--query` (string), `--limit` (int)
+- `chat` — Google Chat operations
+- `chat spaces` — Manage Google Chat spaces
+- `chat spaces list` — List all spaces
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `chat spaces get` — Get details about a specific space
+  - Arguments: `space-id` (string)
+- `chat spaces create` — Create a new space
+  - Flags: `--display-name` (string), `--type` (string), `--external-users` (bool)
+- `chat spaces delete` — Delete a space
+  - Arguments: `space-id` (string)
+- `chat messages` — Manage Google Chat messages
+- `chat messages list` — List messages in a space
+  - Arguments: `space-id` (string)
+  - Flags: `--limit` (int), `--page-token` (string), `--filter` (string), `--paginate` (bool)
+- `chat messages get` — Get a specific message
+  - Arguments: `space-id` (string), `message-id` (string)
+- `chat messages create` — Create a message in a space
+  - Arguments: `space-id` (string)
+  - Flags: `--text` (string), `--thread` (string)
+- `chat messages update` — Update a message
+  - Arguments: `space-id` (string), `message-id` (string)
+  - Flags: `--text` (string)
+- `chat messages delete` — Delete a message
+  - Arguments: `space-id` (string), `message-id` (string)
+- `chat members` — Manage Google Chat members
+- `chat members list` — List members of a space
+  - Arguments: `space-id` (string)
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `chat members get` — Get member details
+  - Arguments: `space-id` (string), `member-id` (string)
+- `chat members create` — Add a member to a space
+  - Arguments: `space-id` (string)
+  - Flags: `--email` (string), `--role` (string)
+- `chat members delete` — Remove a member from a space
+  - Arguments: `space-id` (string), `member-id` (string)
+- `gmail` — Gmail operations
+- `gmail search` — Search messages
+  - Flags: `--query` (string), `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `gmail get` — Get a message
+  - Arguments: `message-id` (string)
+  - Flags: `--format` (string)
+- `gmail thread` — Get a thread
+  - Arguments: `thread-id` (string)
+  - Flags: `--format` (string)
+- `gmail send` — Send a message
+  - Flags: `--to` (string), `--subject` (string), `--body` (string), `--html` (string), `--cc` (string), `--bcc` (string), `--reply-to` (string), `--thread` (string)
+- `gmail drafts` — Draft operations
+- `gmail drafts list` — List drafts
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `gmail drafts get` — Get a draft
+  - Arguments: `draft-id` (string)
+- `gmail drafts create` — Create a draft
+  - Flags: `--to` (string), `--subject` (string), `--body` (string)
+- `gmail drafts update` — Update a draft
+  - Arguments: `draft-id` (string)
+  - Flags: `--to` (string), `--subject` (string), `--body` (string)
+- `gmail drafts delete` — Delete a draft
+  - Arguments: `draft-id` (string)
+- `gmail drafts send` — Send a draft
+  - Arguments: `draft-id` (string)
+- `gmail labels` — Label operations
+- `gmail labels list` — List labels
+- `gmail labels create` — Create a label
+  - Flags: `--name` (string)
+- `gmail labels delete` — Delete a label
+  - Arguments: `label-id` (string)
+- `gmail filters` — Filter operations
+- `gmail filters list` — List filters
+- `gmail filters create` — Create a filter
+  - Flags: `--from` (string), `--to` (string), `--subject` (string), `--query` (string), `--has-attachment` (bool), `--add-labels` (string), `--remove-labels` (string), `--forward` (string)
+- `gmail filters delete` — Delete a filter
+  - Arguments: `filter-id` (string)
+- `gmail vacation` — Vacation responder settings
+- `gmail vacation get` — Get vacation responder settings
+- `gmail vacation set` — Set vacation responder settings
+  - Flags: `--enable` (bool), `--subject` (string), `--body` (string), `--html-body` (string), `--start` (int64), `--end` (int64)
+- `gmail send-as` — Send-as alias operations
+- `gmail send-as list` — List send-as aliases
+- `gmail batch-delete` — Batch delete messages
+  - Flags: `--ids` (string)
+- `gmail batch-modify` — Batch modify message labels
+  - Flags: `--ids` (string), `--add-labels` (string), `--remove-labels` (string)
+- `gmail attachment` — Attachment operations
+- `gmail attachment get` — Download an attachment
+  - Arguments: `message-id` (string)
+  - Flags: `--attachment-id` (string), `--file-output` (string)
+- `calendar` — Google Calendar operations
+- `calendar events` — Manage calendar events
+- `calendar events list` — List calendar events
+  - Flags: `--calendar` (string), `--today` (bool), `--week` (bool), `--days` (int), `--limit` (int), `--page-token` (string), `--paginate` (bool), `--query` (string), `--order-by` (string)
+- `calendar events get` — Get a calendar event by ID
+  - Arguments: `event-id` (string)
+  - Flags: `--calendar` (string)
+- `calendar events search` — Search calendar events
+  - Flags: `--calendar` (string), `--query` (string), `--limit` (int)
+- `calendar events create` — Create a calendar event
+  - Flags: `--calendar` (string), `--summary` (string), `--start` (string), `--end` (string), `--description` (string), `--location` (string), `--attendees` (string), `--all-day` (bool), `--recurrence` (string), `--send-updates` (string)
+- `calendar events update` — Update an existing calendar event
+  - Arguments: `event-id` (string)
+  - Flags: `--calendar` (string), `--summary` (string), `--description` (string), `--location` (string), `--start` (string), `--end` (string), `--send-updates` (string)
+- `calendar events delete` — Delete a calendar event
+  - Arguments: `event-id` (string)
+  - Flags: `--calendar` (string), `--send-updates` (string)
+- `calendar events respond` — Respond to a calendar event invitation
+  - Arguments: `event-id` (string)
+  - Flags: `--calendar` (string), `--response` (string), `--send-updates` (string)
+- `calendar free-busy` — Query free/busy information
+  - Flags: `--calendars` (string), `--start` (string), `--end` (string)
+- `calendar conflicts` — Find conflicting events in a time range
+  - Flags: `--calendar` (string), `--start` (string), `--end` (string)
+- `tasks` — Google Tasks operations
+- `tasks lists` — Task list operations
+- `tasks lists list` — List all task lists
+  - Flags: `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `tasks lists create` — Create a new task list
+  - Flags: `--title` (string)
+- `tasks list` — List tasks in a task list
+  - Flags: `--list` (string), `--show-completed` (bool), `--show-hidden` (bool), `--due-min` (string), `--due-max` (string), `--limit` (int), `--page-token` (string), `--paginate` (bool)
+- `tasks get` — Get a task by ID
+  - Arguments: `task-id` (string)
+  - Flags: `--list` (string)
+- `tasks add` — Add a new task
+  - Flags: `--list` (string), `--title` (string), `--notes` (string), `--due` (string), `--parent` (string), `--previous` (string)
+- `tasks update` — Update an existing task
+  - Arguments: `task-id` (string)
+  - Flags: `--list` (string), `--title` (string), `--notes` (string), `--due` (string)
+- `tasks done` — Mark a task as completed
+  - Arguments: `task-id` (string)
+  - Flags: `--list` (string)
+- `tasks undo` — Mark a task as not completed
+  - Arguments: `task-id` (string)
+  - Flags: `--list` (string)
+- `tasks delete` — Delete a task
+  - Arguments: `task-id` (string)
+  - Flags: `--list` (string)
+- `tasks clear` — Clear completed tasks from a task list
+  - Flags: `--list` (string)
+- `app-script` — Google Apps Script operations
+- `app-script get` — Get Apps Script project metadata
+  - Arguments: `script-id` (string)
+- `app-script content` — Get Apps Script project file content
+  - Arguments: `script-id` (string)
+- `app-script create` — Create a new Apps Script project
+  - Flags: `--title` (string), `--parent` (string)
+- `app-script run` — EXPERIMENTAL: Run a function in an Apps Script project. Requires the script to be deployed as an API executable, the caller and script must share the same GCP project, and the caller must have all scopes the script uses. 6-minute execution timeout.
+  - Arguments: `script-id` (string)
+  - Flags: `--function` (string), `--parameters` (string)
+- `sync` — Sync local folders with Drive
+- `sync init` — Initialize a sync configuration
+  - Arguments: `local-path` (string), `remote-folder` (string)
+  - Flags: `--exclude` (string), `--conflict` (string), `--direction` (string), `--id` (string)
+- `sync push` — Push local changes to Drive
+  - Arguments: `config-id` (string)
+  - Flags: `--delete` (bool), `--conflict` (string), `--concurrency` (int), `--use-changes` (bool)
+- `sync pull` — Pull remote changes to local
+  - Arguments: `config-id` (string)
+  - Flags: `--delete` (bool), `--conflict` (string), `--concurrency` (int), `--use-changes` (bool)
+- `sync status` — Show pending sync changes
+  - Arguments: `config-id` (string)
+  - Flags: `--delete` (bool), `--conflict` (string), `--use-changes` (bool)
+- `sync list` — List sync configurations
+- `sync remove` — Remove a sync configuration
+  - Arguments: `config-id` (string)
+- `config` — Configuration management
+- `config show` — Show current config
+- `config set` — Set config value
+  - Arguments: `key` (string), `value` (string)
+- `config reset` — Reset to defaults
+- `cache` — Cache management
+- `cache clear` — Clear all cached data
+- `cache status` — Show cache statistics
+- `completion` — Generate shell completion scripts
+  - Arguments: `shell` (string)
+- `ai` — Google Generative AI (Gemini) operations
+- `ai models` — Manage AI models
+- `ai models list` — List available AI models
+  - Flags: `--limit` (int32), `--page-token` (string)
+- `ai models get` — Get details about a specific model
+  - Arguments: `model-name` (string)
+- `ai generate` — Generate content with AI
+- `ai generate text` — Generate text content
+  - Arguments: `model` (string), `prompt` (string)
+  - Flags: `--temperature` (float32)
+- `ai generate stream` — Stream text generation
+  - Arguments: `model` (string), `prompt` (string)
+  - Flags: `--temperature` (float32)
+- `meet` — Google Meet operations
+- `meet spaces` — Manage Meet spaces
+- `meet spaces get` — Get a space
+  - Arguments: `name` (string)
+- `meet spaces create` — Create a new space
+  - Flags: `--access-type` (string)
+- `meet spaces update` — Update a space
+  - Arguments: `name` (string)
+  - Flags: `--access-type` (string)
+- `meet spaces end-conference` — End active conference
+  - Arguments: `name` (string)
+- `meet conference-records` — Manage conference records
+- `meet conference-records list` — List conference records
+  - Flags: `--filter` (string), `--page-size` (int32)
+- `meet conference-records get` — Get a conference record
+  - Arguments: `name` (string)
+- `meet conference-records participants` — List participants
+  - Arguments: `parent` (string)
+  - Flags: `--page-size` (int32)
+- `logging` — Cloud Logging operations
+- `logging entries` — Manage log entries
+- `logging entries list` — List log entries
+  - Arguments: `project-id` (string)
+  - Flags: `--filter` (string), `--page-size` (int32)
+- `logging logs` — Manage logs
+- `logging logs list` — List logs
+  - Arguments: `parent` (string)
+  - Flags: `--page-size` (int32)
+- `logging logs delete` — Delete a log
+  - Arguments: `log-name` (string)
+- `logging sinks` — Manage sinks
+- `logging sinks list` — List sinks
+  - Arguments: `parent` (string)
+  - Flags: `--page-size` (int32)
+- `logging sinks get` — Get a sink
+  - Arguments: `sink-name` (string)
+- `logging metrics` — Manage log metrics
+- `logging metrics list` — List metrics
+  - Arguments: `parent` (string)
+  - Flags: `--page-size` (int32)
+- `logging metrics get` — Get a metric
+  - Arguments: `metric-name` (string)
+- `monitoring` — Cloud Monitoring operations
+- `monitoring metrics` — Manage metrics
+- `monitoring metrics list` — List metric descriptors
+  - Flags: `--filter` (string), `--page-size` (int32)
+- `monitoring metrics get` — Get a metric descriptor
+  - Arguments: `name` (string)
+- `monitoring time-series` — Manage time series
+- `monitoring time-series list` — List time series
+  - Arguments: `filter` (string)
+  - Flags: `--page-size` (int32)
+- `monitoring alert-policies` — Manage alert policies
+- `monitoring alert-policies list` — List alert policies
+  - Flags: `--filter` (string), `--page-size` (int32)
+- `monitoring alert-policies get` — Get an alert policy
+  - Arguments: `name` (string)
+- `iam-admin` — IAM Admin operations
+- `iam-admin service-accounts` — Manage service accounts
+- `iam-admin service-accounts list` — List service accounts
+  - Arguments: `project-id` (string)
+  - Flags: `--page-size` (int32)
+- `iam-admin service-accounts get` — Get a service account
+  - Arguments: `name` (string)
+- `iam-admin service-accounts create` — Create a service account
+  - Arguments: `project-id` (string), `account-id` (string)
+  - Flags: `--display-name` (string), `--description` (string)
+- `iam-admin service-accounts delete` — Delete a service account
+  - Arguments: `name` (string)
+- `iam-admin roles` — Manage IAM roles
+- `iam-admin roles list` — List IAM roles
+  - Flags: `--parent` (string), `--page-size` (int32)
+- `iam-admin roles get` — Get an IAM role
+  - Arguments: `name` (string)
+- `check-updates` — Check for available updates
+  - Flags: `--force-check` (bool)
+- `tui` — Interactive TUI file browser
+  - Flags: `--stub` (bool)
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- `check-update` — Check for a newer release
+  - Flags: `--force-check` (bool)
+- Global flags: `--help` (kong.helpFlag), `--profile` (string), `--drive-id` (string), `--output` (string), `--quiet` (bool), `--verbose` (bool), `--debug` (bool), `--strict` (bool), `--no-cache` (bool), `--cache-ttl` (int), `--include-shared-with-me` (bool), `--config` (string), `--log-file` (string), `--dry-run` (bool), `--force` (bool), `--yes` (bool), `--json` (bool), `--version` (bool), `--no-input` (bool)
+<!-- END GENERATED CLI REFERENCE -->

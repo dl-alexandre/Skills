@@ -1,32 +1,17 @@
 ---
 name: gpd-cli-usage
-description: Guidance for using the Google Play Developer CLI (flags, output formats, auth, pagination). Use when asked to run or design gpd commands for Play Console workflows.
+description: Discover and use the supported Google Play Developer CLI commands, arguments, and flags.
 ---
 
-# GPD CLI usage
+# GPD CLI Usage
 
-Use this skill when you need to run or design `gpd` commands for Google Play Developer Console.
+Use the generated command reference in `gpd-cli` as the source for current command paths and options. It is built from `gpd schema` for the installed CLI version.
 
-## Command discovery
-- Always use `--help` to confirm commands and flags.
-  - `gpd --help`
-  - `gpd publish --help`
-  - `gpd monetization --help`
+## Reliable command discovery
 
-## Flag conventions
-- Use explicit long flags (for example: `--package`, `--track`, `--status`).
-- No interactive prompts; destructive operations require `--confirm`.
-- Use `--all` when the user wants all pages.
+- Check the installed version and schema before choosing a command.
+- Use `gpd doctor` and `gpd auth status` to diagnose setup and authentication.
+- Treat names, arguments, and flags absent from the generated reference as unsupported until the schema confirms them.
+- Do not infer output defaults, exit codes, global flags, or safety switches from examples for another version.
 
-## Output formats
-- Default output is minified JSON.
-- Use `--pretty` for readable JSON during debugging.
-
-## Authentication and defaults
-- Service account auth via `GPD_SERVICE_ACCOUNT_KEY` is required.
-- Validate access for a package:
-  - `gpd auth check --package com.example.app`
-
-## Safety
-- Use `--dry-run` when available before destructive operations.
-- Prefer edit lifecycle (`gpd publish edit create`) for multi-step publishing.
+For release, metadata, pricing, and submission workflows, use the relevant focused GPD skill after confirming the available command syntax.

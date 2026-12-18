@@ -1,31 +1,17 @@
 ---
 name: gpd-betagroups
-description: Orchestrate Google Play beta testing groups and distribution using gpd. Use when managing testers, internal testing, or beta rollouts.
+description: Plan Google Play beta testing group and tester changes using the gpd CLI.
 ---
 
-# GPD Beta Groups
+# Google Play Beta Groups
 
-Use this skill when managing beta testers, groups, and build distribution on Google Play.
+Use this skill when organizing testers or distributing a build to a testing audience.
 
-## List and manage testers
-```bash
-gpd publish testers list --package com.example.app --track internal
-gpd publish testers list --package com.example.app --track beta
-gpd publish testers add --package com.example.app --track internal --group testers@example.com
-```
+## Workflow
 
-## Distribute builds to testing tracks
-```bash
-gpd publish release --package com.example.app --track internal --status completed
-gpd publish release --package com.example.app --track beta --status completed
-```
+1. Confirm the app, intended testing track, tester group, and distribution goal.
+2. Use the generated `gpd-cli` reference to find supported commands for inspecting groups and testers.
+3. Review the current group membership before adding or removing people.
+4. Confirm recipients and the build's availability before changing distribution.
 
-## Promote between testing tracks
-```bash
-gpd publish promote --package com.example.app --from-track internal --to-track beta
-gpd publish promote --package com.example.app --from-track beta --to-track production
-```
-
-## Notes
-- Use `--track internal` for fast internal distribution.
-- Prefer IDs for deterministic operations; use the ID resolver skill when needed.
+Treat tester addresses and invitations as user data. Do not assume a tester command, group identifier format, or track name that the CLI schema does not show.

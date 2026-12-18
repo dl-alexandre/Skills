@@ -1,72 +1,115 @@
 ---
 name: ask-cli
-description: Query App StoreKit APIs using the ask CLI. Use when working with in-app purchases, subscriptions, transaction history, or when the user mentions StoreKit, in-app purchase, subscription status, or ask.
+description: Query App Store Connect App StoreKit APIs through the ask CLI for products, subscriptions, and transaction information.
 ---
 
 # App StoreKit CLI
 
-Query App StoreKit APIs using the `ask` command-line tool.
+Use `ask` for App StoreKit information such as in-app purchase products, subscriptions, and transaction state.
 
-## Prerequisites
+## Discover the supported interface
+
+Use the CLI's schema as the source of truth for application commands, arguments, and flags. The reference below is generated from that schema.
 
 ```bash
 ask --version
-export ASK_ISSUER_ID='your-issuer-id'
-export ASK_PRIVATE_KEY_PATH='/path/to/key.p8'
+ask schema
+ask doctor
 ask auth status
+ask completion bash
+ask check-update
 ```
 
-## Authentication
+## Working guidance
 
-- Issuer ID and private key from App Store Connect
-- Environment variables: `ASK_ISSUER_ID`, `ASK_PRIVATE_KEY_PATH`
-- Or: `ask auth login` for interactive setup
+- Confirm the app and requested product or subscription before looking up transaction details.
+- Minimize the customer information included in requests and in returned summaries.
+- Do not assume environment variable names or an interactive login command; use the CLI's documented setup and check authentication status.
 
-## In-App Purchases
+## Generated command reference
 
-### Products
-
-```bash
-ask products list --app APP_ID
-ask products get PRODUCT_ID --app APP_ID
-ask products history --app APP_ID --product PRODUCT_ID
-```
-
-### Subscriptions
-
-```bash
-ask subscriptions list --app APP_ID
-ask subscriptions get SUBSCRIPTION_ID --app APP_ID
-ask subscriptions groups list --app APP_ID
-ask subscriptions status --app APP_ID --customer CUSTOMER_ID
-```
-
-## Transactions
-
-```bash
-ask transactions history --app APP_ID --customer CUSTOMER_ID
-ask transactions verify --app APP_ID --transaction-id TX_ID
-ask transactions refund --app APP_ID --transaction-id TX_ID --reason "Customer request"
-```
-
-## Consumption & Status
-
-```bash
-ask consumption report --app APP_ID --date 2024-06-01
-ask status --app APP_ID --customer CUSTOMER_ID --product PRODUCT_ID
-ask entitlements --app APP_ID --customer CUSTOMER_ID
-```
-
-## Notifications & Events
-
-```bash
-ask notifications list --app APP_ID --days 7
-ask events list --app APP_ID --type SUBSCRIBED --days 30
-```
-
-## Agent Best Practices
-
-1. **Customer IDs**: Use anonymized identifiers
-2. **Pagination**: Use `--cursor` for large result sets
-3. **Date ranges**: Limit queries to needed timeframe
-4. **Sandbox**: Use `--sandbox` for testing environment
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `ask schema`; command paths omit the binary name._
+- `config` — Manage configuration
+- `config init` — Initialize config file
+  - Flags: `--path` (string)
+- `config validate` — Validate configuration
+- `transaction` — Transaction operations
+- `transaction get` — Get transaction info
+  - Flags: `--transaction-id` (string)
+- `transaction history` — Get transaction history
+  - Flags: `--transaction-id` (string), `--revision` (string), `--start-date` (string), `--end-date` (string), `--product-id` ([]string), `--product-type` ([]string), `--sort` (string), `--subscription-group-id` ([]string), `--ownership-type` (string), `--revoked` (*bool), `--version` (string)
+- `transaction investigate` — Combine transaction info, full history, and refund history
+  - Flags: `--transaction-id` (string)
+- `transaction app` — Get app transaction info
+  - Flags: `--transaction-id` (string)
+- `transaction app-account-token` — Set app account token
+  - Flags: `--original-transaction-id` (string), `--body` (string)
+- `notification` — Notification operations
+- `notification history` — Get notification history
+  - Flags: `--body` (string), `--pagination-token` (string)
+- `notification test` — Request test notification
+- `notification test-status` — Get test notification status
+  - Flags: `--test-notification-token` (string)
+- `refund` — Refund operations
+- `refund history` — Get refund history
+  - Flags: `--transaction-id` (string), `--revision` (string)
+- `subscription` — Subscription operations
+- `subscription status` — Get all subscription statuses
+  - Flags: `--transaction-id` (string), `--status` ([]string)
+- `subscription report` — Report current subscription status and transaction lifecycle
+  - Flags: `--transaction-id` (string)
+- `subscription extend` — Extend subscription renewal date
+  - Flags: `--original-transaction-id` (string), `--body` (string)
+- `subscription extend-mass` — Extend renewal date for all active subscribers
+  - Flags: `--body` (string), `--yes` (bool)
+- `subscription extend-status` — Get status of renewal date extension request
+  - Flags: `--product-id` (string)
+- `order` — Order operations
+- `order lookup` — Look up order id
+  - Flags: `--order-id` (string)
+- `messaging` — Retention messaging operations
+- `messaging image` — Image operations
+- `messaging image list` — List images
+- `messaging image upload` — Upload image
+  - Flags: `--image-id` (string), `--file` (string)
+- `messaging image delete` — Delete image
+  - Flags: `--image-id` (string), `--yes` (bool)
+- `messaging message` — Message operations
+- `messaging message list` — List messages
+- `messaging message upload` — Upload message
+  - Flags: `--message-id` (string), `--body` (string)
+- `messaging message delete` — Delete message
+  - Flags: `--message-id` (string), `--yes` (bool)
+- `messaging default` — Default message configuration
+- `messaging default configure` — Configure default message
+  - Flags: `--product-id` (string), `--locale` (string), `--body` (string)
+- `messaging default delete` — Delete default message
+  - Flags: `--product-id` (string), `--locale` (string), `--yes` (bool)
+- `consumption` — Consumption information
+- `consumption send` — Send consumption information (v2)
+  - Flags: `--transaction-id` (string), `--body` (string)
+- `consumption send-v1` — Send consumption information (v1)
+  - Flags: `--transaction-id` (string), `--body` (string)
+- `external` — External purchase reporting
+- `external send` — Send external purchase report
+  - Flags: `--body` (string)
+- `external get` — Retrieve external purchase report
+- `completion` — Generate shell completion scripts
+- `completion bash` — Generate bash completions
+- `completion zsh` — Generate zsh completions
+- `completion fish` — Generate fish completions
+- `completion powershell` — Generate powershell completions
+- `check-updates` — Check for available updates
+  - Flags: `--force` (bool)
+- `version` — Print the ask version
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- `auth` — Authentication
+- `auth status` — Report local credential sources
+  - Flags: `--offline` (bool)
+- `check-update` — Check for a newer release
+  - Flags: `--force` (bool)
+- Global flags: `--help` (kong.helpFlag), `--config` (string), `--format` (string), `--jq` (string), `--table-columns` ([]string), `--request-id` (string), `--timeout` (time.Duration), `--debug` (bool), `--dry-run` (bool), `--issuer-id` (string), `--key-id` (string), `--bundle-id` (string), `--private-key-path` (string), `--private-key` (string), `--env` (string), `--max-retries` (int), `--retry-backoff-ms` (int), `--version` (bool), `--output` (string), `--quiet` (bool), `--no-input` (bool), `--profile` (string)
+<!-- END GENERATED CLI REFERENCE -->

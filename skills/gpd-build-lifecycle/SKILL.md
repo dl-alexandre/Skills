@@ -1,41 +1,17 @@
 ---
 name: gpd-build-lifecycle
-description: Track build processing, status, and retention for Google Play using gpd publish commands. Use when waiting on processing or managing releases.
+description: Track Google Play build processing and release state using supported gpd commands.
 ---
 
-# GPD Build Lifecycle
+# Google Play Build Lifecycle
 
-Use this skill to manage build state, processing, and retention.
+Use this skill to follow an app build from upload through processing and availability on a track.
 
-## Upload and validate
-```bash
-gpd publish upload app.aab --package com.example.app
-```
+## Workflow
 
-## Inspect release status
-```bash
-gpd publish status --package com.example.app --track internal
-gpd publish status --package com.example.app --track production
-```
+1. Confirm the app, artifact, version code, and intended track.
+2. Use the generated `gpd-cli` reference to locate the supported upload and status commands.
+3. Check processing and track state before attempting a dependent release action.
+4. Confirm the build and rollout details with the user before publishing, halting, or rolling back.
 
-## Recent tracks and releases
-```bash
-gpd publish tracks --package com.example.app
-```
-
-## Internal app sharing
-Use for fast distribution of a build without a full track release.
-
-```bash
-gpd publish internal-share upload app.aab --package com.example.app
-```
-
-## Cleanup and rollback
-```bash
-gpd publish halt --package com.example.app --track production --confirm
-gpd publish rollback --package com.example.app --track production --confirm
-```
-
-## Notes
-- Prefer `gpd publish release` for end-to-end flow instead of manual steps.
-- Use a new version code for each uploaded build.
+Do not assume a status command, retention behavior, release flag, or version-code rule beyond what the current CLI schema and Google Play state establish.

@@ -1,194 +1,154 @@
 ---
 name: usm-cli
-description: Manage UniFi sites via the cloud-based Site Manager API using the usm CLI. Use when working with multiple sites, cloud controllers, or UniFi cloud infrastructure.
+description: Manage UniFi sites through the cloud-based UniFi Site Manager using the usm CLI.
 ---
-
-# Skill: usm-cli
 
 # UniFi Site Manager CLI
 
-This skill provides guidance for the `usm` CLI tool, a command-line interface for the UniFi Site Manager API.
+Use `usm` for cloud Site Manager workflows across UniFi sites. Use `unifi` for a local Network controller.
 
-## Overview
+## Discover the supported interface
 
-`usm` provides cloud-based management of UniFi sites via the official Site Manager API at `api.ui.com`. For local controller APIs (Network, Protect), see the separate `unifi` CLI.
+Use the CLI's schema as the source of truth for application commands, arguments, and flags. The reference below is generated from that schema.
 
-## Installation
-
-### Homebrew
 ```bash
-brew tap dl-alexandre/tap
-brew install usm
+usm --version
+usm schema
+usm doctor
+usm auth status
+usm completion bash
+usm check-update
 ```
 
-### Manual
-Download from GitHub Releases:
-```bash
-# macOS (Apple Silicon)
-curl -L https://github.com/dl-alexandre/UniFi-Site-Manager-CLI/releases/latest/download/usm-darwin-arm64 -o usm
-chmod +x usm
-sudo mv usm /usr/local/bin/
-```
+## Working guidance
 
-## Quick Start
+- Confirm whether the task concerns cloud Site Manager or a local controller before selecting a tool.
+- Verify the target site before making changes that affect its configuration or operations.
+- Do not assume API key names, config fields, or login commands; use the CLI's documented setup and inspect authentication status.
 
-1. Get API Key from unifi.ui.com → Settings → Control Plane → Integrations → API Keys
+## Generated command reference
 
-2. Configure:
-```bash
-usm init
-# Or: export USM_API_KEY="your-api-key"
-```
-
-3. Verify:
-```bash
-usm whoami
-```
-
-4. List sites:
-```bash
-usm sites list
-```
-
-## Available Commands
-
-### usm init
-Interactive configuration setup. Creates `~/.config/usm/config.yaml`.
-
-**Use when:**
-- First-time setup
-- Changing default settings (base URL, output format, color mode)
-
-**Flags:**
-- `--force` - Overwrite existing config
-
-### usm sites list
-List all sites with pagination and filtering.
-
-**Use when:**
-- Getting an overview of all UniFi sites
-- Finding a specific site by name
-- Exporting site data
-
-**Flags:**
-- `--page-size=N` - Number of sites per page (default: 50, 0 = fetch all)
-- `--search=<term>` - Filter by name/description
-- `--output=json|table` - Output format
-- `--no-headers` - Table without headers (for scripts)
-
-**Examples:**
-```bash
-usm sites list                          # Default: 50 sites
-usm sites list --page-size 0            # Fetch all sites
-usm sites list --search "office"        # Filter by name
-usm sites list --output json            # JSON output
-usm sites list --no-headers             # For piping to other tools
-```
-
-### usm sites get <site-id>
-Get detailed information about a specific site.
-
-**Use when:**
-- You need details about one specific site
-- You have a site ID and want to verify it exists
-
-**Examples:**
-```bash
-usm sites get 60abcdef1234567890abcdef
-usm sites get 60abcdef1234567890abcdef --output json
-```
-
-### usm whoami
-Show authenticated user account information.
-
-**Use when:**
-- Verifying API key is working
-- Checking which account you're authenticated as
-
-**Examples:**
-```bash
-usm whoami
-usm whoami --output json
-```
-
-### usm version
-Show version information.
-
-**Use when:**
-- Checking installed version
-- Checking for updates (with `--check`)
-
-**Flags:**
-- `--check` - Check GitHub for latest release
-
-## Configuration
-
-Config file: `~/.config/usm/config.yaml`
-
-**Note:** API keys are NOT stored in config. Use environment variables or flags.
-
-```yaml
-api:
-  base_url: https://api.ui.com
-  timeout: 30
-
-output:
-  format: table      # table, json
-  color: auto        # auto, always, never
-  no_headers: false
-```
-
-## Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `USM_API_KEY` | API key for authentication (required) |
-| `USM_BASE_URL` | API base URL (default: https://api.ui.com) |
-| `USM_TIMEOUT` | Request timeout in seconds |
-| `USM_FORMAT` | Default output format |
-| `USM_COLOR` | Color mode |
-| `USM_NO_HEADERS` | Disable table headers |
-| `USM_CONFIG` | Path to config file |
-
-## Exit Codes
-
-| Code | Meaning |
-|------|---------|
-| 0 | Success |
-| 1 | General error |
-| 2 | Authentication failure |
-| 3 | Permission denied |
-| 4 | Validation error |
-| 5 | Rate limited |
-| 6 | Network error |
-
-## API Reference
-
-- [Site Manager API Documentation](https://developer.ui.com/site-manager/v1.0.0/gettingstarted)
-
-## Related Tools
-
-- `unifi` CLI - For local UniFi Network and Protect APIs
-
-## Common Workflows
-
-### List all sites and export to JSON
-```bash
-usm sites list --page-size 0 --output json > sites.json
-```
-
-### Find a site by name and get its details
-```bash
-SITE_ID=$(usm sites list --search "Office" --output json | jq -r '.[0]._id')
-usm sites get "$SITE_ID"
-```
-
-### Check authentication in CI/CD
-```bash
-usm whoami || exit 1
-```
-
-### Table output for reports
-```bash
-usm sites list --no-headers | column -t
-```
+<!-- BEGIN GENERATED CLI REFERENCE -->
+_Generated from `usm schema`; command paths omit the binary name._
+- `init` — Interactive configuration setup
+  - Flags: `--force` (bool)
+- `config` — Capture and compare configuration snapshots
+- `config snapshot` — Save a secret-free configuration snapshot
+  - Arguments: `site-id` (string)
+  - Flags: `--output` (string)
+- `config diff` — Compare two saved snapshots offline
+  - Arguments: `before` (string), `after` (string)
+- `health` — Report site and network health
+- `health report` — Create a site network health report
+  - Arguments: `site-id` (string)
+- `sites` — Manage sites
+- `sites list` — List all sites
+  - Flags: `--page-size` (int), `--search` (string)
+- `sites get` — Get a specific site
+  - Arguments: `site-id` (string)
+- `sites create` — Create a new site
+  - Arguments: `name` (string)
+  - Flags: `--description` (string)
+- `sites update` — Update a site
+  - Arguments: `site-id` (string)
+  - Flags: `--name` (string), `--description` (string)
+- `sites delete` — Delete a site
+  - Arguments: `site-id` (string)
+  - Flags: `--force` (bool)
+- `sites health` — Get site health
+  - Arguments: `site-id` (string)
+- `sites stats` — Get site statistics
+  - Arguments: `site-id` (string)
+  - Flags: `--period` (string)
+- `sites exec` — Execute a command across multiple sites
+  - Flags: `--command` (string), `--sites` ([]string), `--all-sites` (bool)
+- `sites compare` — Compare configurations between sites
+  - Flags: `--sites` ([]string), `--output` (string)
+- `sites report` — Generate a summary report of all sites
+  - Flags: `--output` (string)
+- `hosts` — Manage hosts/consoles
+- `hosts list` — List all hosts
+  - Flags: `--page-size` (int), `--search` (string)
+- `hosts get` — Get a specific host
+  - Arguments: `host-id` (string)
+- `hosts health` — Get host health
+  - Arguments: `host-id` (string)
+- `hosts stats` — Get host statistics
+  - Arguments: `host-id` (string)
+  - Flags: `--period` (string)
+- `hosts restart` — Restart a host
+  - Arguments: `host-id` (string)
+  - Flags: `--force` (bool)
+- `devices` — Manage devices
+- `devices list` — List all devices
+  - Arguments: `site-id` (string)
+  - Flags: `--page-size` (int), `--search` (string)
+- `devices get` — Get a specific device
+  - Arguments: `site-id` (string), `device-id` (string)
+- `devices restart` — Restart a device
+  - Arguments: `site-id` (string), `device-id` (string)
+  - Flags: `--force` (bool)
+- `devices upgrade` — Upgrade device firmware
+  - Arguments: `site-id` (string), `device-id` (string)
+  - Flags: `--force` (bool)
+- `devices adopt` — Adopt a new device
+  - Arguments: `site-id` (string), `mac-address` (string)
+- `clients` — Manage clients
+- `clients list` — List all clients
+  - Arguments: `site-id` (string)
+  - Flags: `--page-size` (int), `--wired-only` (bool), `--wireless-only` (bool), `--search` (string)
+- `clients stats` — Get client statistics
+  - Arguments: `site-id` (string), `mac-address` (string)
+- `clients block` — Block a client
+  - Arguments: `site-id` (string), `mac-address` (string)
+- `clients unblock` — Unblock a client
+  - Arguments: `site-id` (string), `mac-address` (string)
+- `wlans` — Manage wireless networks
+- `wlans list` — List all WLANs
+  - Arguments: `site-id` (string)
+  - Flags: `--page-size` (int), `--search` (string)
+- `wlans get` — Get a specific WLAN
+  - Arguments: `site-id` (string), `wlanid` (string)
+- `wlans create` — Create a new WLAN
+  - Arguments: `site-id` (string), `name` (string)
+  - Flags: `--ssid` (string), `--security` (string), `--wlan-password` (string), `--vlan` (int), `--band` (string), `--hidden` (bool), `--pmf-mode` (string), `--wpa-3-support` (bool), `--mac-filter` (bool), `--mac-filter-policy` (string)
+- `wlans update` — Update a WLAN
+  - Arguments: `site-id` (string), `wlanid` (string)
+  - Flags: `--name` (string), `--security` (string), `--wlan-password` (string), `--enabled` (bool), `--hidden` (bool), `--vlan` (int), `--band` (string), `--pmf-mode` (string)
+- `wlans delete` — Delete a WLAN
+  - Arguments: `site-id` (string), `wlanid` (string)
+  - Flags: `--force` (bool)
+- `alerts` — Manage alerts
+- `alerts list` — List all alerts
+  - Flags: `--site-id` (string), `--page-size` (int), `--archived` (bool), `--search` (string)
+- `alerts ack` — Acknowledge an alert
+  - Arguments: `site-id` (string), `alert-id` (string)
+- `alerts archive` — Archive an alert
+  - Arguments: `site-id` (string), `alert-id` (string)
+- `events` — View events
+- `events list` — List all events
+  - Flags: `--site-id` (string), `--page-size` (int)
+- `networks` — Manage networks
+- `networks list` — List all networks
+  - Arguments: `site-id` (string)
+  - Flags: `--page-size` (int)
+- `networks enable` — Enable a network
+  - Arguments: `site-id` (string), `network-id` (string)
+- `networks disable` — Disable a network
+  - Arguments: `site-id` (string), `network-id` (string)
+  - Flags: `--force` (bool)
+- `whoami` — Show authenticated user information
+- `version` — Show version information
+  - Flags: `--check` (bool)
+- `check-update` — Check for available updates
+  - Flags: `--force` (bool)
+- `schema` — Print the machine-readable command tree
+- `doctor` — Inspect local settings without contacting the service
+  - Flags: `--offline` (bool)
+- `auth` — Authentication
+- `auth status` — Report local credential sources
+  - Flags: `--offline` (bool)
+- `completion` — Generate a shell completion script
+  - Arguments: `shell` (string)
+- Global flags: `--help` (kong.helpFlag), `--format` (string), `--color` (string), `--no-headers` (bool), `--verbose` (bool), `--debug` (bool), `--api-key` (string), `--base-url` (string), `--timeout` (int), `--config-file` (string), `--local` (bool), `--host` (string), `--username` (string), `--password` (string), `--version` (bool), `--output` (string), `--dry-run` (bool), `--quiet` (bool), `--no-input` (bool), `--profile` (string)
+<!-- END GENERATED CLI REFERENCE -->
